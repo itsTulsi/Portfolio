@@ -9,12 +9,8 @@ import {
   QBitXArtifact,
 } from './AboutProjectArtifacts';
 
-const ABOUT_PARAGRAPHS = [
-  "I'm a sophomore B.Tech Computer Science & Cloud Computing student at SRMIST, Chennai, focused on Agentic AI, MCP security systems, and full-stack development.",
-  'From winning 1st place at the NitroStack MCP Buildathon to building and shipping web experiences with SRM Insider and dBug Labs, I enjoy taking ideas beyond prototypes and turning them into meaningful products.',
-  "I'm particularly drawn to problems that challenge conventional thinking, whether it's designing intelligent systems, experimenting with emerging technologies, or creating applications that solve real-world problems.",
-  'Beyond code, I enjoy hackathons, collaborating with curious minds, and taking on responsibilities that push me outside my comfort zone. I believe the best way to learn technology is to build with it, break things, and keep making them better.',
-];
+const ABOUT_COPY =
+  "I'm a sophomore B.Tech Computer Science & Cloud Computing student at SRMIST, Chennai, focused on Agentic AI, MCP security systems, and full-stack development. From winning 1st place at the NitroStack MCP Buildathon to building and shipping web experiences with SRM Insider and dBug Labs, I enjoy taking ideas beyond prototypes and turning them into meaningful products. I'm particularly drawn to problems that challenge conventional thinking, whether it's designing intelligent systems, experimenting with emerging technologies, or creating applications that solve real-world problems. Beyond code, I enjoy hackathons, collaborating with curious minds, and taking on responsibilities that push me outside my comfort zone. I believe the best way to learn technology is to build with it, break things, and keep making them better.";
 
 export const AboutSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -90,7 +86,7 @@ export const AboutSection: React.FC = () => {
       </FadeIn>
 
       {/* Center Content */}
-      <div className="relative z-10 flex flex-col items-center gap-10 sm:gap-12 md:gap-14 my-8">
+      <div className="relative z-10 flex flex-col items-center gap-10 sm:gap-14 md:gap-16">
         <FadeIn delay={0} y={40}>
           <h2
             className="hero-heading font-black uppercase leading-none tracking-tight text-center"
@@ -100,16 +96,11 @@ export const AboutSection: React.FC = () => {
           </h2>
         </FadeIn>
 
-        <div className="flex flex-col items-center gap-4 sm:gap-5 max-w-[580px]">
-          {ABOUT_PARAGRAPHS.map((paragraph, index) => (
-            <AnimatedText
-              key={index}
-              text={paragraph}
-              className="text-[#D7E2EA] font-medium text-center leading-relaxed"
-              style={{ fontSize: 'clamp(0.95rem, 1.4vw, 1.15rem)' }}
-            />
-          ))}
-        </div>
+        <AnimatedText
+          text={ABOUT_COPY}
+          className="text-[#D7E2EA] font-medium text-center leading-relaxed max-w-[600px]"
+          style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.18rem)' }}
+        />
       </div>
     </section>
   );
