@@ -12,6 +12,10 @@ import aegisAgentsImg from '../assets/projects/aegis-agents.png';
 import ecoscanMapImg from '../assets/projects/ecoscan-map.jpg';
 import ecoscanAnalyticsImg from '../assets/projects/ecoscan-analytics.jpg';
 import ecoscanLeaderboardImg from '../assets/projects/ecoscan-leaderboard.jpg';
+import recallifyOverviewImg from '../assets/projects/recallify-overview.jpg';
+import recallifyMemoriesImg from '../assets/projects/recallify-memories.jpg';
+import recallifyAskImg from '../assets/projects/recallify-ask.jpg';
+import recallifyExamImg from '../assets/projects/recallify-exam.jpg';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -94,12 +98,10 @@ const PROJECTS: ProjectItem[] = [
       'Developed a hybrid AI pipeline combining Gemini, local Ollama inference, and Tesseract OCR with PostgreSQL pgvector and full-text semantic search.',
     ],
     stack: ['Next.js', 'Chrome MV3', 'Electron', 'IndexedDB', 'Gemini & Ollama', 'pgvector'],
-    col1Top:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055759_963cfb0b-4bd1-4b0f-9d0a-09bd6cf95b2f.png&w=1280&q=85',
-    col1Bottom:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_060108_438f781a-9846-4dcc-89ab-c4e6cb830f5b.png&w=1280&q=85',
-    col2Tall:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85',
+    col1Top: recallifyMemoriesImg,
+    col1Bottom: recallifyAskImg,
+    col2Tall: recallifyOverviewImg,
+    extraImage: recallifyExamImg,
     isFlagship: true,
   },
   {
@@ -303,7 +305,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) =>
                 className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[76vw] sm:w-[480px] md:w-[560px] shrink-0 rounded-2xl border border-[#242424] bg-[#141414] p-4 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
               >
                 <div className="text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
-                  Workspace &amp; Policy Audit
+                  Deep-Dive View
                 </div>
                 <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-white/10">
                   <img
