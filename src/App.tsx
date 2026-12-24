@@ -20,7 +20,7 @@ export function App() {
       <MascotCursor />
       <HeroSection onContactClick={() => setContactOpen(true)} />
       <MarqueeSection />
-      <AboutSection onContactClick={() => setContactOpen(true)} />
+      <AboutSection />
       <ExperienceSection />
       <ServicesSection />
       <ProcessSection />
