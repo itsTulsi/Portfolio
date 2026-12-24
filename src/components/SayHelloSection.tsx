@@ -149,6 +149,12 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
             <a href="#projects" className="hover:text-[#F0F0F0] transition-colors duration-200">
               Projects
             </a>
+            <a
+              href="#certifications"
+              className="hover:text-[#F0F0F0] transition-colors duration-200"
+            >
+              Certifications
+            </a>
           </nav>
 
           <div className="flex flex-wrap items-center gap-6">
