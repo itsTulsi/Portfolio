@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ArrowDown } from 'lucide-react';
 
 interface SayHelloSectionProps {
   onContactClick: () => void;
@@ -87,6 +87,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            className="flex flex-col items-start gap-5"
           >
             <button
               type="button"
@@ -96,6 +97,37 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
               Get in touch
               <ArrowUpRight className="h-4 w-4" />
             </button>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="/Tulsi_Resume.pdf"
+                download="Tulsi_Resume.pdf"
+                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
+              >
+                Download CV
+                <ArrowDown className="h-3.5 w-3.5 opacity-80" />
+              </a>
+
+              <a
+                href="https://github.com/itsTulsi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
+              >
+                GitHub
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+              </a>
+
+              <a
+                href="https://linkedin.com/in/tulsi-19343b380"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
+              >
+                LinkedIn
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+              </a>
+            </div>
           </motion.div>
         </section>
 
