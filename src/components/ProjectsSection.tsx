@@ -2,6 +2,9 @@ import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight } from 'lucide-react';
 import { FadeIn } from './FadeIn';
+import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
+import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
+import srmPathImg from '../assets/projects/srm-redesign-path.jpg';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -98,6 +101,28 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '04',
+    name: 'SRM Redesign',
+    categoryLabel: 'Web & 3D Experience · Campus Redesign',
+    filterGroup: 'web',
+    metaLine1: 'Gamified University Web & 3D Tour · SRM Redesign',
+    metaLine2: 'Interactive 3D Campus, XP Path Builder · Web App',
+    badge: '3D Web App',
+    tint: '#1C142B',
+    summary:
+      'Redesigned the SRMIST digital experience with a gamified "Level Up at SRM" hero, an interactive "Pick Your Path" student XP & quest builder, and a playable 3D campus tour with quests and a live minimap.',
+    highlights: [
+      'Designed an editorial "Level Up at SRM" landing experience featuring 3D floating achievement cards, multilingual toggles, and a Play 3D mode.',
+      'Built an interactive "Pick Your Path" onboarding flow tracking Build, Think, Connect, and Grow XP stats alongside campus quests.',
+      'Created a playable 3D SRM campus explorer with character movement, NPC dialogue, quests, tour mode, and a live minimap.',
+    ],
+    stack: ['3D Campus Tour', 'Gamified UI', 'Interactive Onboarding', 'Minimap & Quests', 'Web Design'],
+    col1Top: srmCampusImg,
+    col1Bottom: srmPathImg,
+    col2Tall: srmHeroImg,
+    isFlagship: true,
+  },
+  {
+    number: '05',
     name: 'Expense Splitter',
     categoryLabel: 'Solo · Shared Expense Management Web App',
     filterGroup: 'web',
@@ -119,7 +144,7 @@ const PROJECTS: ProjectItem[] = [
       'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85',
   },
   {
-    number: '05',
+    number: '06',
     name: 'QBitX',
     categoryLabel: 'Quantum Noise Analysis Platform',
     filterGroup: 'web',
@@ -341,7 +366,7 @@ export const ProjectsSection: React.FC = () => {
               Selected work
             </h3>
             <p className="text-sm sm:text-base font-light text-[#D7E2EA]/60">
-              Three flagship builds in depth, plus shipped web tools and explorations.
+              Four flagship builds in depth, plus shipped web tools and explorations.
             </p>
           </div>
         </FadeIn>
