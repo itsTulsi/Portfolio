@@ -16,6 +16,10 @@ import recallifyOverviewImg from '../assets/projects/recallify-overview.jpg';
 import recallifyMemoriesImg from '../assets/projects/recallify-memories.jpg';
 import recallifyAskImg from '../assets/projects/recallify-ask.jpg';
 import recallifyExamImg from '../assets/projects/recallify-exam.jpg';
+import qbitxSignalImg from '../assets/projects/qbitx-signal.jpg';
+import qbitxDecoherenceImg from '../assets/projects/qbitx-decoherence.jpg';
+import qbitxComparisonImg from '../assets/projects/qbitx-comparison.jpg';
+import qbitxHardwareImg from '../assets/projects/qbitx-hardware.jpg';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -158,17 +162,16 @@ const PROJECTS: ProjectItem[] = [
     badge: 'Exploration',
     tint: '#191C2B',
     summary:
-      'Built an interactive platform for visualizing quantum signals and exploring noise simulation and decoherence-mitigation workflows.',
+      'Built an interactive platform for visualizing quantum signals, injecting real-time decoherence noise, and comparing passive RLC analog filtering against an LSTM neural predictor alongside ESP32-S3 hardware-in-the-loop telemetry.',
     highlights: [
       'Built an interactive platform for visualizing quantum signals and exploring noise simulation and decoherence-mitigation workflows.',
+      'Added real-time noise-injection controls, ESP32-S3 hardware-in-the-loop schematic inspection, and side-by-side RLC Filter vs. LSTM Neural Predictor signal comparison.',
     ],
-    stack: ['Interactive Visualization', 'Noise Simulation', 'Decoherence Mitigation'],
-    col1Top:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85',
-    col1Bottom:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055759_963cfb0b-4bd1-4b0f-9d0a-09bd6cf95b2f.png&w=1280&q=85',
-    col2Tall:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055753_adc5dcbd-a8e6-49c0-b43a-9b030d835cea.png&w=1280&q=85',
+    stack: ['Signal Visualization', 'Noise Simulation', 'Decoherence Mitigation', 'LSTM Neural Predictor', 'ESP32-S3'],
+    col1Top: qbitxDecoherenceImg,
+    col1Bottom: qbitxComparisonImg,
+    col2Tall: qbitxSignalImg,
+    extraImage: qbitxHardwareImg,
   },
 ];
 
