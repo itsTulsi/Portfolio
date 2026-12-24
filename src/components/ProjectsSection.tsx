@@ -9,6 +9,9 @@ import aegisAuditorImg from '../assets/projects/aegis-auditor.jpg';
 import aegisTopologyImg from '../assets/projects/aegis-topology.jpg';
 import aegisThreatImg from '../assets/projects/aegis-threat.png';
 import aegisAgentsImg from '../assets/projects/aegis-agents.png';
+import ecoscanMapImg from '../assets/projects/ecoscan-map.jpg';
+import ecoscanAnalyticsImg from '../assets/projects/ecoscan-analytics.jpg';
+import ecoscanLeaderboardImg from '../assets/projects/ecoscan-leaderboard.jpg';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -70,12 +73,9 @@ const PROJECTS: ProjectItem[] = [
       'Added two Groq Vision workflows to verify before-and-after cleanup photos and cross-check reports against Street View for suspicious GPS activity.',
     ],
     stack: ['Leaflet', 'WebSockets', 'Groq Vision', 'Multi-Language UI', 'Street View Verification'],
-    col1Top:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055654_911201c5-36d9-4bc6-bac7-331adfce159f.png&w=1280&q=85',
-    col1Bottom:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85',
-    col2Tall:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055753_adc5dcbd-a8e6-49c0-b43a-9b030d835cea.png&w=1280&q=85',
+    col1Top: ecoscanAnalyticsImg,
+    col1Bottom: ecoscanLeaderboardImg,
+    col2Tall: ecoscanMapImg,
     isFlagship: true,
   },
   {
