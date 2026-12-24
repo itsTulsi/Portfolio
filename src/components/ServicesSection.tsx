@@ -12,7 +12,7 @@ const SKILLS_AND_EXPERIENCE: ServiceItem[] = [
     number: '01',
     name: 'Frontend & Web',
     description:
-      'Building responsive, accessible interfaces with React, Next.js, TypeScript, HTML5, CSS3, and Tailwind CSS -- refined as a Web Developer at SRM Insider Community & dBug Labs.',
+      'Building responsive, accessible interfaces with React 18, Next.js, TypeScript, Vite, TanStack Query, HTML5, CSS3, and Tailwind CSS -- refined as a Web Developer at SRM Insider Community & dBug Labs.',
   },
   {
     number: '02',
@@ -24,7 +24,7 @@ const SKILLS_AND_EXPERIENCE: ServiceItem[] = [
     number: '03',
     name: 'Backend & Databases',
     description:
-      'Designing Node.js and REST API services backed by Supabase, PostgreSQL (including pgvector semantic search), MySQL, and core DBMS architecture.',
+      'Designing Java 21 / Spring Boot (Spring Security, JPA, Flyway), Node.js, REST & SSE APIs backed by Supabase, PostgreSQL 17 (including pgvector semantic search), MySQL, and core DBMS architecture.',
   },
   {
     number: '04',

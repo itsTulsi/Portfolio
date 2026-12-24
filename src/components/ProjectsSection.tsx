@@ -20,6 +20,9 @@ import qbitxSignalImg from '../assets/projects/qbitx-signal.jpg';
 import qbitxDecoherenceImg from '../assets/projects/qbitx-decoherence.jpg';
 import qbitxComparisonImg from '../assets/projects/qbitx-comparison.jpg';
 import qbitxHardwareImg from '../assets/projects/qbitx-hardware.jpg';
+import setlitOverviewImg from '../assets/projects/setlit-overview.png';
+import setlitFriendsImg from '../assets/projects/setlit-friends.png';
+import setlitBudgetsImg from '../assets/projects/setlit-budgets.png';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -132,25 +135,34 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '05',
-    name: 'Expense Splitter',
-    categoryLabel: 'Solo · Shared Expense Management Web App',
+    name: 'Setl-it',
+    categoryLabel: 'Solo · Full-Stack Shared Expense Manager',
     filterGroup: 'web',
-    metaLine1: 'Personal Finance · Expense Splitter',
-    metaLine2: 'Web App · Solo Build',
-    badge: 'Web App',
-    tint: '#1A2128',
+    metaLine1: 'Split fair. Settle fast. · Setl-it',
+    metaLine2: 'React 18, Spring Boot 3.4, PostgreSQL 17 · Docker',
+    badge: 'Full-Stack',
+    tint: '#0F2224',
     summary:
-      'Created a browser-based expense tracker that records group spending, distributes costs cleanly among participants, and calculates minimum-transfer balances for settlement.',
+      'Setl-it (Split fair. Settle fast.) is a full-stack shared expense manager featuring group splitting (equal, exact, percentage), balance calculations, settlement suggestions, fairness simulation, friend discovery, budgets, CSV exports, and real-time updates.',
     highlights: [
-      'Created a browser-based expense tracker that records group spending, distributes costs among participants, and calculates balances for settlement.',
+      'Built with a React 18, TypeScript, Vite, TanStack Query v5, and Server-Sent Events (SSE) frontend supporting group splitting (equal, exact, percentage), fairness simulation, friend discovery, budgets, and CSV exports.',
+      'Backed by Java 21, Spring Boot 3.4.5, Spring Security, Spring Data JPA, Flyway migrations, and PostgreSQL 17 in Docker for real-time balance calculations and settlement suggestions.',
     ],
-    stack: ['TypeScript', 'React', 'Tailwind CSS', 'State Settlement'],
-    col1Top:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055431_11d841fd-8b41-46a5-82e4-b04f2407a7d8.png&w=1280&q=85',
-    col1Bottom:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055344_5eff02e0-87a5-41ce-b64f-eb08da8f33db.png&w=1280&q=85',
-    col2Tall:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85',
+    stack: [
+      'React 18',
+      'TypeScript',
+      'TanStack Query v5',
+      'SSE',
+      'Java 21',
+      'Spring Boot 3.4.5',
+      'Spring Security',
+      'PostgreSQL 17',
+      'Flyway',
+      'Docker',
+    ],
+    col1Top: setlitFriendsImg,
+    col1Bottom: setlitBudgetsImg,
+    col2Tall: setlitOverviewImg,
   },
   {
     number: '06',
