@@ -24,13 +24,10 @@ import setlitOverviewImg from '../assets/projects/setlit-overview.png';
 import setlitFriendsImg from '../assets/projects/setlit-friends.png';
 import setlitBudgetsImg from '../assets/projects/setlit-budgets.png';
 
-type ProjectCategory = 'ai' | 'web';
-
 interface ProjectItem {
   number: string;
   name: string;
   categoryLabel: string;
-  filterGroup: ProjectCategory;
   metaLine1: string;
   metaLine2: string;
   badge: string;
@@ -42,7 +39,6 @@ interface ProjectItem {
   col1Bottom: string;
   col2Tall: string;
   extraImage?: string;
-  isFlagship?: boolean;
 }
 
 const PROJECTS: ProjectItem[] = [
@@ -50,7 +46,6 @@ const PROJECTS: ProjectItem[] = [
     number: '01',
     name: 'Aegis',
     categoryLabel: 'Team Project · MCP AI Security',
-    filterGroup: 'ai',
     metaLine1: 'AI Agent Security · Aegis',
     metaLine2: 'TypeScript, MCP · Team Project',
     badge: 'MCP Security',
@@ -66,13 +61,11 @@ const PROJECTS: ProjectItem[] = [
     col1Bottom: aegisThreatImg,
     col2Tall: aegisAuditorImg,
     extraImage: aegisAgentsImg,
-    isFlagship: true,
   },
   {
     number: '02',
     name: 'EcoScan',
     categoryLabel: 'Team Project · Civic AI Platform',
-    filterGroup: 'ai',
     metaLine1: 'Civic Vision & Maps · EcoScan',
     metaLine2: 'React, WebSockets, Groq Vision · Team Project',
     badge: 'Civic AI',
@@ -87,13 +80,11 @@ const PROJECTS: ProjectItem[] = [
     col1Top: ecoscanAnalyticsImg,
     col1Bottom: ecoscanLeaderboardImg,
     col2Tall: ecoscanMapImg,
-    isFlagship: true,
   },
   {
     number: '03',
     name: 'Recallify',
     categoryLabel: 'Solo · Offline-First AI',
-    filterGroup: 'ai',
     metaLine1: 'Knowledge & Semantic Search · Recallify',
     metaLine2: 'Next.js, Chrome MV3, Electron, pgvector · Solo',
     badge: 'Offline-First',
@@ -109,13 +100,11 @@ const PROJECTS: ProjectItem[] = [
     col1Bottom: recallifyAskImg,
     col2Tall: recallifyOverviewImg,
     extraImage: recallifyExamImg,
-    isFlagship: true,
   },
   {
     number: '04',
     name: 'SRM Redesign',
     categoryLabel: 'Web & 3D Experience · Campus Redesign',
-    filterGroup: 'web',
     metaLine1: 'Gamified University Web & 3D Tour · SRM Redesign',
     metaLine2: 'Interactive 3D Campus, XP Path Builder · Web App',
     badge: '3D Web App',
@@ -131,13 +120,11 @@ const PROJECTS: ProjectItem[] = [
     col1Top: srmCampusImg,
     col1Bottom: srmPathImg,
     col2Tall: srmHeroImg,
-    isFlagship: true,
   },
   {
     number: '05',
     name: 'Setl-it',
     categoryLabel: 'Solo · Full-Stack Shared Expense Manager',
-    filterGroup: 'web',
     metaLine1: 'Split fair. Settle fast. · Setl-it',
     metaLine2: 'React 18, Spring Boot 3.4, PostgreSQL 17 · Docker',
     badge: 'Full-Stack',
@@ -163,13 +150,11 @@ const PROJECTS: ProjectItem[] = [
     col1Top: setlitFriendsImg,
     col1Bottom: setlitBudgetsImg,
     col2Tall: setlitOverviewImg,
-    isFlagship: true,
   },
   {
     number: '06',
     name: 'QBitX',
     categoryLabel: 'Quantum Noise Analysis Platform',
-    filterGroup: 'web',
     metaLine1: 'Signal Visualization · QBitX',
     metaLine2: 'Interactive Platform · Quantum Tooling',
     badge: 'Exploration',
@@ -187,8 +172,6 @@ const PROJECTS: ProjectItem[] = [
     extraImage: qbitxHardwareImg,
   },
 ];
-
-const FLAGSHIP_PROJECTS = PROJECTS.filter((p) => p.isFlagship);
 
 interface PinnedShowcaseProps {
   project: ProjectItem;
@@ -360,18 +343,6 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) =>
 
 export const ProjectsSection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [activeFilter, setActiveFilter] = useState<'all' | ProjectCategory>('all');
-
-  const filteredProjects =
-    activeFilter === 'all'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.filterGroup === activeFilter);
-
-  const filterCounts = {
-    all: PROJECTS.length,
-    ai: PROJECTS.filter((p) => p.filterGroup === 'ai').length,
-    web: PROJECTS.filter((p) => p.filterGroup === 'web').length,
-  };
 
   return (
     <section id="projects" className="bg-[#0C0C0C] relative z-10 pb-24 sm:pb-32">
@@ -387,111 +358,15 @@ export const ProjectsSection: React.FC = () => {
         </FadeIn>
       </div>
 
-      {/* Part A: Pinned Horizontal Case Study Showcases (layorsalami.com style) */}
+      {/* Pinned Horizontal Case Study Showcases (01 through 06) */}
       <div className="space-y-8 md:space-y-0">
-        {FLAGSHIP_PROJECTS.map((project) => (
+        {PROJECTS.map((project) => (
           <PinnedShowcase
             key={project.number}
             project={project}
             onSelect={setSelectedProject}
           />
         ))}
-      </div>
-
-      {/* Part B: Filterable 2-Column Selected Work Grid (layorsalami.com /work style) */}
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 md:px-10 pt-20 sm:pt-28">
-        <FadeIn delay={0} y={24}>
-          <div className="mb-10">
-            <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#D7E2EA] mb-2">
-              Selected work
-            </h3>
-            <p className="text-sm sm:text-base font-light text-[#D7E2EA]/60">
-              Five flagship builds in depth, plus shipped web tools and explorations.
-            </p>
-          </div>
-        </FadeIn>
-
-        {/* Filter Chips */}
-        <div className="flex flex-wrap gap-2 mb-12">
-          {(
-            [
-              { id: 'all', label: 'All', count: filterCounts.all },
-              { id: 'ai', label: 'AI & MCP', count: filterCounts.ai },
-              { id: 'web', label: 'Web Apps', count: filterCounts.web },
-            ] as const
-          ).map((chip) => {
-            const isActive = activeFilter === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActiveFilter(chip.id)}
-                className={`rounded-full px-4 py-2 text-xs uppercase tracking-[0.06em] border transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-[#D7E2EA] text-[#0C0C0C] border-[#D7E2EA] font-medium'
-                    : 'bg-transparent text-[#D7E2EA]/80 border-[#333333] hover:border-[#BBCCD7]'
-                }`}
-              >
-                {chip.label}{' '}
-                <span className={isActive ? 'opacity-70' : 'opacity-50'}>{chip.count}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 2-Column Work Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.article
-                key={project.number}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25 }}
-                onClick={() => setSelectedProject(project)}
-                className="group cursor-pointer transition-transform duration-200 hover:-translate-y-1"
-              >
-                <div
-                  className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#242424] group-hover:border-[#BBCCD7]/40 transition-colors"
-                  style={{ backgroundColor: project.tint }}
-                >
-                  <img
-                    src={project.col2Tall}
-                    alt={`${project.name} preview`}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </div>
-
-                <div className="pt-4">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2">
-                    <h4 className="text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#D7E2EA]">
-                      {project.name}
-                    </h4>
-                    <ArrowUpRight className="h-4 w-4 text-[#D7E2EA]/45 group-hover:text-[#D7E2EA] transition-colors" />
-                    <span className="rounded-full border border-[#2E2E2E] px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[#BBCCD7]/85">
-                      {project.badge}
-                    </span>
-                  </div>
-
-                  <p className="text-xs tracking-[0.04em] text-[#D7E2EA]/50">
-                    {project.metaLine1}
-                  </p>
-                  <p className="text-xs tracking-[0.04em] text-[#D7E2EA]/50">
-                    {project.metaLine2}
-                  </p>
-
-                  <p className="text-sm font-light text-[#D7E2EA]/70 leading-relaxed mt-2.5 line-clamp-3">
-                    {project.summary}
-                  </p>
-                </div>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </div>
       </div>
 
       {/* Project Detail Lightbox */}
