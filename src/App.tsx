@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HeroSection } from './components/HeroSection';
 import { MarqueeSection } from './components/MarqueeSection';
 import { AboutSection } from './components/AboutSection';
+import { ExperienceSection } from './components/ExperienceSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ProcessSection } from './components/ProcessSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -20,6 +21,7 @@ export function App() {
       <HeroSection onContactClick={() => setContactOpen(true)} />
       <MarqueeSection />
       <AboutSection onContactClick={() => setContactOpen(true)} />
+      <ExperienceSection />
       <ServicesSection />
       <ProcessSection />
       <ProjectsSection />
