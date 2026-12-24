@@ -1,7 +1,6 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { FadeIn } from './FadeIn';
 
 interface SayHelloSectionProps {
   onContactClick: () => void;
@@ -22,21 +21,31 @@ const HEADING_WORDS = [
 ];
 
 export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { once: true, amount: 0 });
   const prefersReducedMotion = useReducedMotion();
+  const visible = Boolean(prefersReducedMotion || isInView);
 
   return (
-    <div id="contact" className="bg-[#0C0C0C] relative z-10 px-5 sm:px-8 md:px-10 pt-4 pb-10">
+    <div
+      id="contact"
+      ref={containerRef}
+      className="bg-[#0C0C0C] relative z-10 px-5 sm:px-8 md:px-10 pt-4 pb-10"
+    >
       <div className="max-w-5xl mx-auto">
         {/* Say hello CTA block */}
         <section
           aria-labelledby="say-hello-heading"
           className="border-t border-[#1F1F1F] pt-20 sm:pt-24 pb-20 sm:pb-24 flex flex-col items-start gap-7 sm:gap-8"
         >
-          <FadeIn delay={0} y={12}>
-            <p className="text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#7C7C7C] font-medium">
-              Say hello
-            </p>
-          </FadeIn>
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+            className="text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#7C7C7C] font-medium"
+          >
+            Say hello
+          </motion.p>
 
           <h2
             id="say-hello-heading"
@@ -50,9 +59,8 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
               >
                 <motion.span
                   className="inline-block"
-                  initial={prefersReducedMotion ? false : { y: '110%' }}
-                  whileInView={{ y: '0%' }}
-                  viewport={{ once: true, amount: 0.3 }}
+                  initial={prefersReducedMotion ? false : { y: '110%', opacity: 0 }}
+                  animate={visible ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
                   transition={{
                     duration: 0.55,
                     delay: prefersReducedMotion ? 0 : index * 0.035,
@@ -65,14 +73,21 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
             ))}
           </h2>
 
-          <FadeIn delay={0.12} y={16}>
-            <p className="max-w-[490px] text-[15px] sm:text-[17px] font-light leading-[1.65] text-[#8D8D8D]">
-              I&apos;m always open to interesting conversations — whether it&apos;s an internship,
-              hackathon collaboration, AI system, or full-stack problem worth solving together.
-            </p>
-          </FadeIn>
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.12, ease: [0.25, 0.1, 0.25, 1] }}
+            className="max-w-[490px] text-[15px] sm:text-[17px] font-light leading-[1.65] text-[#8D8D8D]"
+          >
+            I&apos;m always open to interesting conversations — whether it&apos;s an internship,
+            hackathon collaboration, AI system, or full-stack problem worth solving together.
+          </motion.p>
 
-          <FadeIn delay={0.2} y={16}>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+          >
             <button
               type="button"
               onClick={onContactClick}
@@ -81,7 +96,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
               Get in touch
               <ArrowUpRight className="h-4 w-4" />
             </button>
-          </FadeIn>
+          </motion.div>
         </section>
 
         {/* Minimal Footer matching reference layout */}
