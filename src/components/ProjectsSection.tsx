@@ -345,7 +345,7 @@ export const ProjectsSection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   return (
-    <section id="projects" className="bg-[#0C0C0C] relative z-10 pb-24 sm:pb-32">
+    <section id="projects" className="bg-[#0C0C0C] relative z-10 pb-12 sm:pb-16">
       {/* Section Title */}
       <div className="px-5 sm:px-8 md:px-10 pt-14 sm:pt-20 pb-8">
         <FadeIn delay={0} y={40}>

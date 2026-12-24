@@ -6,6 +6,7 @@ import { ExperienceSection } from './components/ExperienceSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ProcessSection } from './components/ProcessSection';
 import { ProjectsSection } from './components/ProjectsSection';
+import { SayHelloSection } from './components/SayHelloSection';
 import { ContactModal } from './components/ContactModal';
 import { MascotCursor } from './components/MascotCursor';
 
@@ -25,6 +26,7 @@ export function App() {
       <ServicesSection />
       <ProcessSection />
       <ProjectsSection />
+      <SayHelloSection onContactClick={() => setContactOpen(true)} />
       <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
   );
