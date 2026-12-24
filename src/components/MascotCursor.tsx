@@ -13,7 +13,8 @@ export const MascotCursor: React.FC = () => {
   const [cursorState, setCursorState] = useState<CursorState>('idle');
   const [visible, setVisible] = useState(false);
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const mascotWrapRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<CursorState>('idle');
   const clickTimerRef = useRef<number>(0);
 
@@ -52,6 +53,11 @@ export const MascotCursor: React.FC = () => {
       targetX = e.clientX;
       targetY = e.clientY;
 
+      // Keep the tiny hotspot dot locked 1:1 to exact pointer coordinates for zero-lag clicking
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+      }
+
       if (!isVisible) {
         currX = targetX;
         currY = targetY;
@@ -88,13 +94,13 @@ export const MascotCursor: React.FC = () => {
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      if (!rootRef.current) return;
+      if (!mascotWrapRef.current) return;
 
-      currX += (targetX - currX) * 0.65;
-      currY += (targetY - currY) * 0.65;
+      currX += (targetX - currX) * 0.48;
+      currY += (targetY - currY) * 0.48;
 
-      // Offset slightly down-right so the exact click hotspot remains unobstructed
-      rootRef.current.style.transform = `translate3d(${currX + 12}px, ${currY + 10}px, 0)`;
+      // Position compact 40px mascot neatly below-right of the pinpoint dot
+      mascotWrapRef.current.style.transform = `translate3d(${currX + 9}px, ${currY + 9}px, 0)`;
     };
 
     const start = () => {
@@ -146,42 +152,63 @@ export const MascotCursor: React.FC = () => {
 
   return (
     <div
-      ref={rootRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed left-0 top-0 z-[9999] transition-opacity duration-150 ${
+      className={`pointer-events-none fixed inset-0 z-[9999] transition-opacity duration-150 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
-      style={{ willChange: 'transform' }}
     >
+      {/* Precision 6px hotspot dot at exact pointer coordinates */}
       <div
-        className={`relative h-[64px] mascot-float ${
-          cursorState === 'click' ? 'mascot-click-pop' : ''
+        ref={dotRef}
+        className={`pointer-events-none fixed left-0 top-0 h-[6px] w-[6px] rounded-full transition-colors duration-100 ${
+          cursorState === 'click'
+            ? 'bg-[#D946EF] scale-75'
+            : cursorState === 'hover'
+            ? 'bg-[#C084FC]'
+            : 'bg-[#D7E2EA]'
         }`}
+        style={{
+          willChange: 'transform',
+          boxShadow: '0 0 0 1px rgba(12, 12, 12, 0.75)',
+        }}
+      />
+
+      {/* Compact 40px Mascot Companion */}
+      <div
+        ref={mascotWrapRef}
+        className="pointer-events-none fixed left-0 top-0"
+        style={{ willChange: 'transform' }}
       >
-        <img
-          src={idleImg}
-          alt=""
-          draggable={false}
-          className={`pointer-events-none select-none absolute left-0 top-0 h-[64px] w-auto max-w-none transition-opacity duration-75 ${
-            cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
+        <div
+          className={`relative h-[40px] mascot-float ${
+            cursorState === 'click' ? 'mascot-click-pop' : ''
           }`}
-        />
-        <img
-          src={hoverImg}
-          alt=""
-          draggable={false}
-          className={`pointer-events-none select-none absolute left-0 top-0 h-[64px] w-auto max-w-none transition-opacity duration-75 ${
-            cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-        <img
-          src={clickImg}
-          alt=""
-          draggable={false}
-          className={`pointer-events-none select-none absolute left-0 top-0 h-[64px] w-auto max-w-none transition-opacity duration-75 ${
-            cursorState === 'click' ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
+        >
+          <img
+            src={idleImg}
+            alt=""
+            draggable={false}
+            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+              cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <img
+            src={hoverImg}
+            alt=""
+            draggable={false}
+            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+              cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <img
+            src={clickImg}
+            alt=""
+            draggable={false}
+            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+              cursorState === 'click' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </div>
       </div>
     </div>
   );
