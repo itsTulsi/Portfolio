@@ -5,6 +5,10 @@ import { FadeIn } from './FadeIn';
 import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
 import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
 import srmPathImg from '../assets/projects/srm-redesign-path.jpg';
+import aegisAuditorImg from '../assets/projects/aegis-auditor.jpg';
+import aegisTopologyImg from '../assets/projects/aegis-topology.jpg';
+import aegisThreatImg from '../assets/projects/aegis-threat.png';
+import aegisAgentsImg from '../assets/projects/aegis-agents.png';
 
 type ProjectCategory = 'ai' | 'web';
 
@@ -23,6 +27,7 @@ interface ProjectItem {
   col1Top: string;
   col1Bottom: string;
   col2Tall: string;
+  extraImage?: string;
   isFlagship?: boolean;
 }
 
@@ -43,12 +48,10 @@ const PROJECTS: ProjectItem[] = [
       'Applied deterministic graph traversal to trace attack paths and generate explainable policy fixes that reduce excessive agent access.',
     ],
     stack: ['TypeScript', 'MCP', 'Capability Graph', 'Deterministic Traversal', 'Policy Engine'],
-    col1Top:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055344_5eff02e0-87a5-41ce-b64f-eb08da8f33db.png&w=1280&q=85',
-    col1Bottom:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055431_11d841fd-8b41-46a5-82e4-b04f2407a7d8.png&w=1280&q=85',
-    col2Tall:
-      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055451_e317bf2d-28d4-48cc-86b0-6f72f25b6327.png&w=1280&q=85',
+    col1Top: aegisTopologyImg,
+    col1Bottom: aegisThreatImg,
+    col2Tall: aegisAuditorImg,
+    extraImage: aegisAgentsImg,
     isFlagship: true,
   },
   {
@@ -182,7 +185,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) =>
   });
 
   // Translates the horizontal showcase track across the pinned viewport as you scroll down
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-46%']);
+  const x = useTransform(scrollYProgress, [0, 1], ['0%', project.extraImage ? '-55%' : '-46%']);
 
   return (
     <div ref={runwayRef} className="relative md:h-[210vh]">
@@ -293,6 +296,25 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) =>
                 </div>
               </div>
             </div>
+
+            {project.extraImage && (
+              <div
+                onClick={() => onSelect(project)}
+                className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[76vw] sm:w-[480px] md:w-[560px] shrink-0 rounded-2xl border border-[#242424] bg-[#141414] p-4 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
+              >
+                <div className="text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
+                  Workspace &amp; Policy Audit
+                </div>
+                <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-white/10">
+                  <img
+                    src={project.extraImage}
+                    alt={`${project.name} workspace preview`}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                  />
+                </div>
+              </div>
+            )}
 
             {/* End Card (matches layorsalami.com pinned-media-end) */}
             <button
@@ -504,22 +526,33 @@ export const ProjectsSection: React.FC = () => {
                 ))}
               </ul>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div
+                className={`grid grid-cols-1 gap-4 mb-6 ${
+                  selectedProject.extraImage ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+                }`}
+              >
                 <img
-                  src={selectedProject.col1Top}
+                  src={selectedProject.col2Tall}
                   alt={`${selectedProject.name} 1`}
                   className="w-full h-44 object-cover rounded-2xl border border-white/10"
                 />
                 <img
-                  src={selectedProject.col1Bottom}
+                  src={selectedProject.col1Top}
                   alt={`${selectedProject.name} 2`}
                   className="w-full h-44 object-cover rounded-2xl border border-white/10"
                 />
                 <img
-                  src={selectedProject.col2Tall}
+                  src={selectedProject.col1Bottom}
                   alt={`${selectedProject.name} 3`}
                   className="w-full h-44 object-cover rounded-2xl border border-white/10"
                 />
+                {selectedProject.extraImage && (
+                  <img
+                    src={selectedProject.extraImage}
+                    alt={`${selectedProject.name} 4`}
+                    className="w-full h-44 object-cover rounded-2xl border border-white/10"
+                  />
+                )}
               </div>
 
               <div className="flex justify-end">
