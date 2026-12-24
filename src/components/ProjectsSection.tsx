@@ -163,6 +163,7 @@ const PROJECTS: ProjectItem[] = [
     col1Top: setlitFriendsImg,
     col1Bottom: setlitBudgetsImg,
     col2Tall: setlitOverviewImg,
+    isFlagship: true,
   },
   {
     number: '06',
@@ -405,7 +406,7 @@ export const ProjectsSection: React.FC = () => {
               Selected work
             </h3>
             <p className="text-sm sm:text-base font-light text-[#D7E2EA]/60">
-              Four flagship builds in depth, plus shipped web tools and explorations.
+              Five flagship builds in depth, plus shipped web tools and explorations.
             </p>
           </div>
         </FadeIn>
