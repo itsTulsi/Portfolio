@@ -157,4 +157,155 @@
   animation: artifact-dash 3s linear infinite;
 }
 
+/* Marquee tile internal animations */
+@keyframes marquee-ken-burns-a {
+  0%,
+  100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+@keyframes marquee-ken-burns-b {
+  0%,
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(1.5%, -1%, 0);
+  }
+}
+
+@keyframes marquee-pan-y {
+  0%,
+  100% {
+    transform: scale(1.04) translateY(0%);
+  }
+  50% {
+    transform: scale(1.06) translateY(-22%);
+  }
+}
+
+@keyframes marquee-scan-y {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(290px);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-scan-x {
+  0% {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(460px);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes marquee-radar-ping {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-focus-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+.marquee-img-kb-a {
+  animation: marquee-ken-burns-a 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.marquee-img-kb-b {
+  animation: marquee-ken-burns-b 13s ease-in-out infinite;
+  will-change: transform;
+}
+
+.marquee-img-pan-y {
+  animation: marquee-pan-y 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.marquee-beam-y {
+  animation: marquee-scan-y 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.marquee-beam-x {
+  animation: marquee-scan-x 3.2s linear infinite;
+  will-change: transform, opacity;
+}
+
+.marquee-sheen-sweep {
+  animation: marquee-sheen 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.marquee-sonar {
+  animation: marquee-radar-ping 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.marquee-ocr-box {
+  animation: marquee-focus-pulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-img-kb-a,
+  .marquee-img-kb-b,
+  .marquee-img-pan-y,
+  .marquee-beam-y,
+  .marquee-beam-x,
+  .marquee-sheen-sweep,
+  .marquee-sonar,
+  .marquee-ocr-box {
+    animation: none !important;
+  }
+}
+
 
