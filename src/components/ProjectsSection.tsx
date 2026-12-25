@@ -21,8 +21,12 @@ import qbitxDecoherenceImg from '../assets/projects/qbitx-decoherence.jpg';
 import qbitxComparisonImg from '../assets/projects/qbitx-comparison.jpg';
 import qbitxHardwareImg from '../assets/projects/qbitx-hardware.jpg';
 import setlitOverviewImg from '../assets/projects/setlit-overview.png';
+import setlitSimulatorImg from '../assets/projects/setlit-simulator.png';
 import setlitFriendsImg from '../assets/projects/setlit-friends.png';
 import setlitBudgetsImg from '../assets/projects/setlit-budgets.png';
+import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
+import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
+import srmPathImg from '../assets/projects/srm-redesign-path.jpg';
 
 interface ProjectFrame {
   src: string;
@@ -123,12 +127,46 @@ const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'setl-it',
+    id: 'srm-redesign',
     number: '03',
+    name: 'SRM Redesign',
+    pinned: true,
+    repoUrl: 'https://github.com/itsTulsi/SRM-Redesign',
+    liveUrl: 'https://srm-redesign-one.vercel.app/',
+    summary:
+      'The university site is hard to explore for new students. This version adds a path builder and a playable 3D campus tour.',
+    highlights: [
+      'Designed an editorial landing page with achievement cards, multilingual controls and an entry point into a playable 3D mode.',
+      'Built an interactive Pick Your Path onboarding flow tracking Build, Think, Connect and Grow progression alongside campus quests.',
+      'Created a playable 3D SRM campus explorer with character movement, NPC dialogue and a live minimap.',
+    ],
+    stack: ['3D campus tour', 'Path builder', 'Minimap & quests', 'TypeScript'],
+    frames: [
+      {
+        src: srmHeroImg,
+        label: 'Level Up at SRM editorial hero',
+        alt: 'SRM Redesign hero interface',
+      },
+      {
+        src: srmCampusImg,
+        label: 'Playable 3D campus tour with minimap',
+        alt: 'Third-person 3D SRM campus explorer showing character and minimap',
+      },
+      {
+        src: srmPathImg,
+        label: 'Pick Your Path onboarding builder',
+        alt: 'Interactive student path builder interface',
+      },
+    ],
+  },
+  {
+    id: 'setl-it',
+    number: '04',
     name: 'Setl-it',
     role: 'Solo project',
     pinned: true,
     repoUrl: 'https://github.com/itsTulsi/Setl-it',
+    liveUrl: 'https://setl-it.vercel.app',
     summary:
       'Group expenses are awkward to split and slow to settle. Setl-it handles equal, exact and percentage splits and suggests settlements.',
     highlights: [
@@ -154,6 +192,11 @@ const PROJECTS: ProjectItem[] = [
         alt: 'Setl-it workspace showing balances and settlement status',
       },
       {
+        src: setlitSimulatorImg,
+        label: 'Fairness simulator before updating split rules',
+        alt: 'Setl-it fairness simulator comparing split methods and member shares',
+      },
+      {
         src: setlitFriendsImg,
         label: 'Friend discovery and QR invite profile',
         alt: 'Setl-it friends view with opaque profile QR code',
@@ -167,11 +210,12 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'ecoscan',
-    number: '04',
+    number: '05',
     name: 'EcoScan',
     role: 'Team project',
     pinned: true,
     repoUrl: 'https://github.com/itsTulsi/EcoScan',
+    liveUrl: 'https://eco-scan-eight.vercel.app/',
     summary:
       'Reported waste is hard to verify and easy to fake. EcoScan maps reports live and checks before-and-after photos with vision models.',
     highlights: [
@@ -199,9 +243,11 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'qbitx',
-    number: '05',
+    number: '06',
     name: 'QBitX',
     pinned: true,
+    repoUrl: 'https://github.com/itsTulsi/QNoise_QBitX',
+    liveUrl: 'https://q-noise-q-bit-x.vercel.app',
     summary:
       'Quantum noise is hard to picture. QBitX lets you add noise to a signal and compare an RLC filter with an LSTM predictor.',
     highlights: [
@@ -292,7 +338,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {project.repoUrl && <LiveProjectButton label="Code" href={project.repoUrl} />}
-                {project.liveUrl && <LiveProjectButton label="Live site" href={project.liveUrl} />}
+                {project.liveUrl && <LiveProjectButton label="Live demo" href={project.liveUrl} />}
                 <button
                   type="button"
                   onClick={() => onSelect(project)}
@@ -481,7 +527,7 @@ export const ProjectsSection: React.FC = () => {
                     <LiveProjectButton label="Code" href={selectedProject.repoUrl} />
                   )}
                   {selectedProject.liveUrl && (
-                    <LiveProjectButton label="Live site" href={selectedProject.liveUrl} />
+                    <LiveProjectButton label="Live demo" href={selectedProject.liveUrl} />
                   )}
                 </div>
               )}

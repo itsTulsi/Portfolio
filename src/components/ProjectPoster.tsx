@@ -176,6 +176,59 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
     );
   }
 
+  if (projectId === 'srm-redesign') {
+    return (
+      <div className={`${baseFrame} bg-plum text-fg border border-line`}>
+        <h4 className="text-fg max-w-[16ch]" style={headlineStyle}>
+          Walk the campus in 3D.
+        </h4>
+
+        <div className="flex items-end justify-end">
+          <svg
+            viewBox="0 0 360 170"
+            className="w-full max-w-[340px] h-[140px] sm:h-[165px]"
+            aria-hidden="true"
+          >
+            {/* Isometric campus quad base */}
+            <polygon
+              points="180,26 324,84 180,142 36,84"
+              className="fill-raised stroke-fg-2"
+              strokeWidth="2"
+            />
+            <polygon
+              points="180,44 288,84 180,124 72,84"
+              className="fill-surface stroke-line"
+              strokeWidth="1.5"
+            />
+
+            {/* Winding quest route */}
+            <polyline
+              points="96,94 148,70 206,98 258,72"
+              fill="none"
+              className="stroke-vermilion"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="6 6"
+            />
+
+            {/* Campus nodes */}
+            <circle cx="96" cy="94" r="8" className="fill-sand stroke-night" strokeWidth="2" />
+            <circle cx="148" cy="70" r="8" className="fill-steel stroke-night" strokeWidth="2" />
+            <circle cx="206" cy="98" r="8" className="fill-sand stroke-night" strokeWidth="2" />
+            <circle cx="258" cy="72" r="10" className="fill-vermilion stroke-night" strokeWidth="2.5" />
+
+            {/* Corner minimap badge */}
+            <rect x="278" y="16" width="66" height="44" rx="6" className="fill-night stroke-fg-2" strokeWidth="1.8" />
+            <line x1="290" y1="30" x2="332" y2="30" className="stroke-sand" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="290" y1="42" x2="320" y2="42" className="stroke-fg-2" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="332" cy="46" r="4" className="fill-vermilion" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
   if (projectId === 'setl-it') {
     return (
       <div className={`${baseFrame} bg-raised text-fg border border-line`}>
