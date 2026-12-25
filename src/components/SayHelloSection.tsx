@@ -46,8 +46,9 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
       {/* Say hello CTA block */}
       <section
         aria-labelledby="say-hello-heading"
-        className="max-w-page mx-auto px-[clamp(20px,5vw,64px)] py-[clamp(72px,9vw,128px)] flex flex-col items-start gap-6 sm:gap-8"
+        className="px-[clamp(20px,5vw,64px)] py-[clamp(72px,9vw,128px)]"
       >
+        <div className="max-w-page mx-auto flex flex-col items-start gap-6 sm:gap-8">
         <p className="text-[0.9375rem] font-medium text-fg-2">
           Say hello
         </p>
@@ -144,6 +145,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
           <p aria-live="polite" className="text-[0.9375rem] text-fg-2 min-h-[22px]">
             {liveStatus}
           </p>
+        </div>
         </div>
       </section>
 

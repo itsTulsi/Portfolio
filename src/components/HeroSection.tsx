@@ -62,9 +62,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       <FadeIn
         delay={0}
         y={-12}
-        className="relative z-20 max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)] pt-5 md:pt-7"
+        className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pt-5 md:pt-7"
       >
-        <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-between gap-4">
+        <nav aria-label="Primary navigation" className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4">
           <a
             href="#"
             className="text-[1.0625rem] font-semibold text-fg inline-flex items-center min-h-[44px]"
@@ -100,12 +100,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </FadeIn>
 
       {/* Massive Hero Heading */}
-      <div className="max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)] pt-4 sm:pt-6 md:pt-2 overflow-hidden">
-        <FadeIn delay={0.1} y={12}>
-          <h1 className="text-fg text-center select-none md:whitespace-nowrap">
-            Hi, I&apos;m Tulsi
-          </h1>
-        </FadeIn>
+      <div className="w-full px-[clamp(20px,5vw,64px)] pt-4 sm:pt-6 md:pt-2 overflow-hidden">
+        <div className="max-w-page mx-auto">
+          <FadeIn delay={0.1} y={12}>
+            <h1 className="text-fg text-center select-none md:whitespace-nowrap">
+              Hi, I&apos;m Tulsi
+            </h1>
+          </FadeIn>
+        </div>
       </div>
 
       {/* Centered Living Portrait */}
@@ -115,8 +117,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             <img
               id="faceFallback"
               src="/portrait/rest.webp"
-              width={1024}
-              height={1024}
+              width={700}
+              height={700}
               alt="Interactive 3D portrait of Tulsi"
             />
             <canvas id="faceGl" aria-hidden="true" />
@@ -149,30 +151,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="relative z-20 max-w-page w-full mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-6 px-[clamp(20px,5vw,64px)] pb-7 sm:pb-9 md:pb-10 mt-auto">
-        <FadeIn delay={0.18} y={12} className="max-w-[340px]">
-          <p className="text-sand text-[0.9375rem] font-medium mb-2">
-            1st of 806 at the NitroStack × MCP Buildathon, with my team
-          </p>
-          <p className="text-fg text-[1.25rem] leading-[1.45]">
-            I build AI agents and the tools that keep them safe. Second-year CSE (Cloud) at SRMIST, Chennai.
-          </p>
-        </FadeIn>
+      <div className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pb-7 sm:pb-9 md:pb-10 mt-auto">
+        <div className="max-w-page mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+          <FadeIn delay={0.18} y={12} className="max-w-[340px] lg:max-w-[240px]">
+            <p className="text-sand text-[0.9375rem] font-medium mb-2">
+              1st of 806 at the NitroStack × MCP Buildathon, with my team
+            </p>
+            <p className="text-fg text-[1.25rem] leading-[1.45]">
+              I build AI agents and the tools that keep them safe. Second-year CSE (Cloud) at SRMIST, Chennai.
+            </p>
+          </FadeIn>
 
-        <FadeIn delay={0.24} y={12} className="flex flex-wrap items-center gap-3">
-          <a href="#projects" className="btn btn-main text-base">
-            See projects
-          </a>
-          <Magnet padding={48} magnetStrength={6} maxMove={6}>
-            <button
-              type="button"
-              onClick={onContactClick}
-              className="contact-btn btn btn-line text-base cursor-pointer"
-            >
-              Contact me
-            </button>
-          </Magnet>
-        </FadeIn>
+          <FadeIn delay={0.24} y={12} className="flex flex-wrap items-center gap-3">
+            <a href="#projects" className="btn btn-main text-base">
+              See projects
+            </a>
+            <Magnet padding={48} magnetStrength={6} maxMove={6}>
+              <button
+                type="button"
+                onClick={onContactClick}
+                className="contact-btn btn btn-line text-base cursor-pointer"
+              >
+                Contact me
+              </button>
+            </Magnet>
+          </FadeIn>
+        </div>
       </div>
     </section>
   );

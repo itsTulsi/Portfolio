@@ -4,9 +4,6 @@ import { X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { LiveProjectButton } from './LiveProjectButton';
 import { useDialogA11y } from '../lib/useDialogA11y';
-import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
-import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
-import srmPathImg from '../assets/projects/srm-redesign-path.jpg';
 import aegisAuditorImg from '../assets/projects/aegis-auditor.jpg';
 import aegisTopologyImg from '../assets/projects/aegis-topology.jpg';
 import aegisThreatImg from '../assets/projects/aegis-threat.png';
@@ -36,7 +33,7 @@ interface ProjectItem {
   id: string;
   number: string;
   name: string;
-  role: string;
+  role?: string;
   summary: string;
   highlights: string[];
   stack: string[];
@@ -55,6 +52,7 @@ const PROJECTS: ProjectItem[] = [
     role: 'Team project',
     pinned: true,
     isWinner: true,
+    repoUrl: 'https://github.com/itsTulsi/aegis-mcp',
     summary:
       'AI agents collect permissions that are harmless alone and dangerous together. Aegis maps them as a graph, traces attack paths and suggests the fix.',
     highlights: [
@@ -91,6 +89,8 @@ const PROJECTS: ProjectItem[] = [
     name: 'Recallify',
     role: 'Solo project',
     pinned: true,
+    repoUrl: 'https://github.com/itsTulsi/Recallify',
+    liveUrl: 'https://recallify-virid.vercel.app',
     summary:
       'Screenshots, formulas and errors get saved and never found again. Recallify captures them offline and makes them searchable by meaning.',
     highlights: [
@@ -127,6 +127,7 @@ const PROJECTS: ProjectItem[] = [
     name: 'Setl-it',
     role: 'Solo project',
     pinned: true,
+    repoUrl: 'https://github.com/itsTulsi/Setl-it',
     summary:
       'Group expenses are awkward to split and slow to settle. Setl-it handles equal, exact and percentage splits and suggests settlements.',
     highlights: [
@@ -169,6 +170,7 @@ const PROJECTS: ProjectItem[] = [
     name: 'EcoScan',
     role: 'Team project',
     pinned: true,
+    repoUrl: 'https://github.com/itsTulsi/EcoScan',
     summary:
       'Reported waste is hard to verify and easy to fake. EcoScan maps reports live and checks before-and-after photos with vision models.',
     highlights: [
@@ -195,42 +197,9 @@ const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'srm-redesign',
-    number: '05',
-    name: 'SRM Redesign',
-    role: '[ADD ROLE]',
-    pinned: true,
-    summary:
-      'The university site is hard to explore for new students. This version adds a path builder and a playable 3D campus tour.',
-    highlights: [
-      'Designed an editorial landing page with achievement cards, multilingual controls and an entry point into a playable 3D mode.',
-      'Built an interactive Pick Your Path onboarding flow tracking Build, Think, Connect and Grow progression alongside campus quests.',
-      'Created a playable 3D SRM campus explorer with character movement, NPC dialogue and a live minimap.',
-    ],
-    stack: ['3D campus tour', 'Path builder', 'Minimap & quests', 'TypeScript'],
-    frames: [
-      {
-        src: srmHeroImg,
-        label: 'Level Up at SRM editorial hero',
-        alt: 'SRM Redesign hero interface',
-      },
-      {
-        src: srmCampusImg,
-        label: 'Playable 3D campus tour with minimap',
-        alt: 'Third-person 3D SRM campus explorer showing character and minimap',
-      },
-      {
-        src: srmPathImg,
-        label: 'Pick Your Path onboarding builder',
-        alt: 'Interactive student path builder interface',
-      },
-    ],
-  },
-  {
     id: 'qbitx',
-    number: '06',
+    number: '05',
     name: 'QBitX',
-    role: '[ADD ROLE]',
     pinned: true,
     summary:
       'Quantum noise is hard to picture. QBitX lets you add noise to a signal and compare an RLC filter with an LSTM predictor.',
@@ -302,42 +271,44 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
             : 'flex flex-col justify-center'
         }
       >
-        <div className="max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)]">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
-            <div className="max-w-[70ch]">
-              <p className="text-[0.9375rem] font-medium text-fg-3 mb-2">
-                {project.number} · {project.role}
-              </p>
-              <h3
-                className="font-bold text-fg leading-[1.08] tracking-[-0.02em] mb-3"
-                style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
-              >
-                {project.name}
-              </h3>
-              <p className="text-[1.0625rem] text-fg-2 leading-[1.6] max-w-[65ch]">
-                {project.summary}
-              </p>
-            </div>
+        <div className="px-[clamp(20px,5vw,64px)]">
+          <div className="max-w-page mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+              <div className="max-w-[70ch]">
+                <p className="text-[0.9375rem] font-medium text-fg-3 mb-2">
+                  {project.role ? `${project.number} · ${project.role}` : project.number}
+                </p>
+                <h3
+                  className="font-bold text-fg leading-[1.08] tracking-[-0.02em] mb-3"
+                  style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
+                >
+                  {project.name}
+                </h3>
+                <p className="text-[1.0625rem] text-fg-2 leading-[1.6] max-w-[65ch]">
+                  {project.summary}
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              {project.repoUrl && <LiveProjectButton label="Code" href={project.repoUrl} />}
-              {project.liveUrl && <LiveProjectButton label="Live site" href={project.liveUrl} />}
-              <button
-                type="button"
-                onClick={() => onSelect(project)}
-                className="btn btn-line text-[0.9375rem] cursor-pointer"
-              >
-                View project
-              </button>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                {project.repoUrl && <LiveProjectButton label="Code" href={project.repoUrl} />}
+                {project.liveUrl && <LiveProjectButton label="Live site" href={project.liveUrl} />}
+                <button
+                  type="button"
+                  onClick={() => onSelect(project)}
+                  className="btn btn-line text-[0.9375rem] cursor-pointer"
+                >
+                  View project
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Horizontal Media Track */}
-        <div className="w-full overflow-x-auto md:overflow-hidden px-[clamp(20px,5vw,64px)]">
+        <div className="w-full overflow-x-auto md:overflow-hidden">
           <motion.div
             style={pinned ? { x } : undefined}
-            className="flex gap-4 w-max md:pl-[max(0px,calc((100vw-1200px)/2))]"
+            className="flex gap-4 w-max px-[max(clamp(20px,5vw,64px),calc((100vw-1200px)/2))]"
           >
             {project.frames.map((frame, frameIdx) => {
               const isAegisPrimary = Boolean(project.isWinner && frameIdx === 0);
@@ -406,10 +377,12 @@ export const ProjectsSection: React.FC = () => {
       id="projects"
       className="bg-surface border-b border-line py-[clamp(72px,9vw,128px)]"
     >
-      <div className="max-w-page mx-auto px-[clamp(20px,5vw,64px)] mb-8 sm:mb-12">
-        <FadeIn delay={0} y={12}>
-          <h2>Projects</h2>
-        </FadeIn>
+      <div className="px-[clamp(20px,5vw,64px)] mb-8 sm:mb-12">
+        <div className="max-w-page mx-auto">
+          <FadeIn delay={0} y={12}>
+            <h2>Projects</h2>
+          </FadeIn>
+        </div>
       </div>
 
       <div>
@@ -457,7 +430,7 @@ export const ProjectsSection: React.FC = () => {
               </button>
 
               <p className="text-[0.9375rem] font-medium text-fg-3 mb-1 pr-12">
-                {selectedProject.number} · {selectedProject.role}
+                {selectedProject.role ? `${selectedProject.number} · ${selectedProject.role}` : selectedProject.number}
               </p>
               <h3 id="project-dialog-title" className="text-3xl sm:text-4xl font-bold text-fg mb-4 pr-12">
                 {selectedProject.name}
@@ -498,7 +471,7 @@ export const ProjectsSection: React.FC = () => {
                 ))}
               </div>
 
-              {(selectedProject.repoUrl || selectedProject.liveUrl) ? (
+              {(selectedProject.repoUrl || selectedProject.liveUrl) && (
                 <div className="flex flex-wrap justify-end gap-5">
                   {selectedProject.repoUrl && (
                     <LiveProjectButton label="Code" href={selectedProject.repoUrl} />
@@ -507,10 +480,6 @@ export const ProjectsSection: React.FC = () => {
                     <LiveProjectButton label="Live site" href={selectedProject.liveUrl} />
                   )}
                 </div>
-              ) : (
-                <p className="text-[0.9375rem] text-fg-3">
-                  [ADD REPO AND LIVE LINKS]
-                </p>
               )}
             </motion.div>
           </motion.div>

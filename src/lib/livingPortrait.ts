@@ -962,26 +962,30 @@ export function mountLivingPortrait(): () => void {
       if (img && !destroyed) upload(n, img);
     };
 
-    const loadRemaining = async () => {
-      if (destroyed) return;
-      const remaining = FACE_KEYS.filter((n) => n !== 'rest' && !GAZE_PRIORITY.includes(n));
-      const ordered = [...GAZE_PRIORITY, ...remaining];
+    let expressionsLoaded = false;
+    const loadList = async (list: string[]) => {
       let i = 0;
       await Promise.all(
         Array.from({ length: 6 }, async () => {
-          while (i < ordered.length && !destroyed) {
-            await take(ordered[i++]);
+          while (i < list.length && !destroyed) {
+            await take(list[i++]);
           }
         })
       );
     };
 
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-    if (ric) {
-      ric(() => void loadRemaining(), { timeout: 1200 });
-    } else {
-      window.setTimeout(() => void loadRemaining(), 200);
-    }
+    const loadExpressions = () => {
+      if (expressionsLoaded || destroyed) return;
+      expressionsLoaded = true;
+      const remaining = FACE_KEYS.filter((n) => n !== 'rest' && !GAZE_PRIORITY.includes(n));
+      void loadList(remaining);
+    };
+
+    wrap.addEventListener('pointermove', loadExpressions, { once: true, passive: true });
+    wrap.addEventListener('pointerdown', loadExpressions, { once: true, passive: true });
+    wrap.addEventListener('touchstart', loadExpressions, { once: true, passive: true });
+
+    await loadList(GAZE_PRIORITY);
   })();
 
   return () => {
