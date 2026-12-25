@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Trophy, Award, Code2, X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { useDialogA11y } from '../lib/useDialogA11y';
@@ -201,17 +201,460 @@ const WinIcon: React.FC<{
 
   return (
     <motion.div
+      key={active ? 'active' : 'side'}
+      initial={reduced ? false : { rotateY: active ? -180 : 0, scale: active ? 0.88 : 1 }}
       animate={
         reduced || !active
-          ? undefined
-          : { y: [0, -3, 0], rotate: [0, -4, 4, 0] }
+          ? { rotateY: 0, scale: 1 }
+          : { y: [0, -3, 0], rotateY: [-10, 10, -10], rotateX: [3, -3, 3], scale: 1 }
       }
-      transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+      transition={
+        active && !reduced
+          ? {
+              rotateY: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
+              rotateX: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
+              y: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+              scale: { duration: 0.35, ease: 'easeOut' },
+            }
+          : { duration: 0.35, ease: 'easeOut' }
+      }
+      style={{ transformPerspective: 500 }}
       className={`h-11 w-11 rounded-md border flex items-center justify-center shrink-0 ${boxClass}`}
     >
       {type === 'trophy' && <Trophy className="h-5 w-5" aria-hidden="true" />}
       {type === 'award' && <Award className="h-5 w-5" aria-hidden="true" />}
       {type === 'code' && <Code2 className="h-5 w-5" aria-hidden="true" />}
+    </motion.div>
+  );
+};
+
+interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+const OCTA_VERTS: Vec3[] = [
+  { x: 0, y: 1.18, z: 0 },
+  { x: 0.95, y: 0, z: 0 },
+  { x: 0, y: 0, z: 0.95 },
+  { x: -0.95, y: 0, z: 0 },
+  { x: 0, y: 0, z: -0.95 },
+  { x: 0, y: -1.18, z: 0 },
+];
+
+const OCTA_FACES: [number, number, number][] = [
+  [0, 1, 2],
+  [0, 2, 3],
+  [0, 3, 4],
+  [0, 4, 1],
+  [5, 2, 1],
+  [5, 3, 2],
+  [5, 4, 3],
+  [5, 1, 4],
+];
+
+const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = ({
+  activeIndex,
+  reduced,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const spinBoostRef = useRef(0);
+  const pointerTiltRef = useRef({ x: 0, y: 0, inside: false });
+
+  useEffect(() => {
+    if (!reduced) {
+      spinBoostRef.current = 0.16;
+    }
+  }, [activeIndex, reduced]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const styles = getComputedStyle(document.documentElement);
+    const vermilion = styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)';
+    const sand = styles.getPropertyValue('--color-sand').trim() || 'rgb(233, 216, 188)';
+    const steel = styles.getPropertyValue('--color-steel').trim() || 'rgb(141, 180, 220)';
+
+    let angleY = 0.55;
+    let angleX = 0.36;
+    let ringAngle = 0;
+    let inView = true;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const rotatePoint = (v: Vec3, rx: number, ry: number): Vec3 => {
+      const cosY = Math.cos(ry);
+      const sinY = Math.sin(ry);
+      const x1 = v.x * cosY + v.z * sinY;
+      const z1 = -v.x * sinY + v.z * cosY;
+
+      const cosX = Math.cos(rx);
+      const sinX = Math.sin(rx);
+      const y2 = v.y * cosX - z1 * sinX;
+      const z2 = v.y * sinX + z1 * cosX;
+
+      return { x: x1, y: y2, z: z2 };
+    };
+
+    const project = (v: Vec3, cx: number, cy: number, scale: number) => {
+      const dist = 3.4;
+      const factor = dist / (dist - v.z);
+      return {
+        x: cx + v.x * scale * factor,
+        y: cy - v.y * scale * factor,
+        z: v.z,
+      };
+    };
+
+    const drawScene = () => {
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(76, Math.round(rect.width || 88));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const scale = size * 0.27;
+
+      // Back orbital 3D ring segments
+      const RING_STEPS = 40;
+      const ringPts: { x: number; y: number; z: number }[] = [];
+      for (let i = 0; i <= RING_STEPS; i++) {
+        const theta = (i / RING_STEPS) * Math.PI * 2;
+        const base: Vec3 = {
+          x: Math.cos(theta) * 1.48,
+          y: Math.sin(theta) * 0.24,
+          z: Math.sin(theta) * 1.48,
+        };
+        const tilted = rotatePoint(base, angleX * 0.65 + 0.35, ringAngle);
+        ringPts.push(project(tilted, cx, cy, scale));
+      }
+
+      // Draw rear half of 3D orbital ring behind the crystal
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < RING_STEPS; i++) {
+        if ((ringPts[i].z + ringPts[i + 1].z) * 0.5 < 0) {
+          ctx.beginPath();
+          ctx.moveTo(ringPts[i].x, ringPts[i].y);
+          ctx.lineTo(ringPts[i + 1].x, ringPts[i + 1].y);
+          ctx.strokeStyle = 'rgba(141, 180, 220, 0.26)';
+          ctx.stroke();
+        }
+      }
+
+      // Project 3D octahedron facets sorted back-to-front
+      const rotatedVerts = OCTA_VERTS.map((v) => rotatePoint(v, angleX, angleY));
+      const projectedVerts = rotatedVerts.map((v) => project(v, cx, cy, scale));
+
+      const faces = OCTA_FACES.map(([i0, i1, i2], fIdx) => {
+        const v0 = rotatedVerts[i0];
+        const v1 = rotatedVerts[i1];
+        const v2 = rotatedVerts[i2];
+        const ux = v1.x - v0.x;
+        const uy = v1.y - v0.y;
+        const uz = v1.z - v0.z;
+        const vx = v2.x - v0.x;
+        const vy = v2.y - v0.y;
+        const vz = v2.z - v0.z;
+
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const light = Math.max(0.15, (nx * 0.38 + ny * 0.62 + nz * 0.68) / len);
+
+        return {
+          i0,
+          i1,
+          i2,
+          fIdx,
+          avgZ: (v0.z + v1.z + v2.z) / 3,
+          light,
+          frontFacing: nz > -0.15,
+        };
+      }).sort((a, b) => a.avgZ - b.avgZ);
+
+      for (const face of faces) {
+        if (!face.frontFacing) continue;
+        const p0 = projectedVerts[face.i0];
+        const p1 = projectedVerts[face.i1];
+        const p2 = projectedVerts[face.i2];
+
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.closePath();
+
+        if (face.fIdx % 4 === 0) {
+          ctx.fillStyle = vermilion;
+          ctx.globalAlpha = 0.3 + face.light * 0.58;
+        } else if (face.fIdx < 4) {
+          ctx.fillStyle = sand;
+          ctx.globalAlpha = 0.22 + face.light * 0.5;
+        } else {
+          ctx.fillStyle = steel;
+          ctx.globalAlpha = 0.14 + face.light * 0.34;
+        }
+        ctx.fill();
+
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = sand;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw front half of 3D orbital ring in front of the crystal
+      for (let i = 0; i < RING_STEPS; i++) {
+        if ((ringPts[i].z + ringPts[i + 1].z) * 0.5 >= 0) {
+          ctx.beginPath();
+          ctx.moveTo(ringPts[i].x, ringPts[i].y);
+          ctx.lineTo(ringPts[i + 1].x, ringPts[i + 1].y);
+          ctx.strokeStyle = 'rgba(233, 216, 188, 0.55)';
+          ctx.stroke();
+        }
+      }
+
+      // Orbiting 3D marker node on the ring
+      const orbBase: Vec3 = {
+        x: Math.cos(-ringAngle * 1.4) * 1.48,
+        y: Math.sin(-ringAngle * 1.4) * 0.24,
+        z: Math.sin(-ringAngle * 1.4) * 1.48,
+      };
+      const orbProj = project(rotatePoint(orbBase, angleX * 0.65 + 0.35, ringAngle), cx, cy, scale);
+      ctx.beginPath();
+      ctx.arc(orbProj.x, orbProj.y, orbProj.z > 0 ? 3.1 : 2.1, 0, Math.PI * 2);
+      ctx.fillStyle = vermilion;
+      ctx.fill();
+    };
+
+    if (reduced) {
+      drawScene();
+      const onResize = () => drawScene();
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => window.removeEventListener('resize', onResize);
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(canvas);
+
+    const tick = (now: number) => {
+      rafId = window.requestAnimationFrame(tick);
+      if (!inView) {
+        lastTime = now;
+        return;
+      }
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      spinBoostRef.current *= Math.exp(-dt * 4.2);
+      const tiltTargetX = pointerTiltRef.current.inside ? pointerTiltRef.current.y * 0.48 : 0.36;
+      const yawSpeed = 0.72 + spinBoostRef.current * 24 + (pointerTiltRef.current.inside ? pointerTiltRef.current.x * 1.6 : 0);
+
+      angleY += yawSpeed * dt;
+      angleX += (tiltTargetX - angleX) * Math.min(1, dt * 6);
+      ringAngle -= (0.45 + spinBoostRef.current * 10) * dt;
+
+      drawScene();
+    };
+
+    drawScene();
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      io.disconnect();
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [reduced]);
+
+  return (
+    <div
+      data-mascot-zone="wins-3d"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        pointerTiltRef.current = {
+          x: ((e.clientX - r.left) / r.width - 0.5) * 2,
+          y: ((e.clientY - r.top) / r.height - 0.5) * 2,
+          inside: true,
+        };
+      }}
+      onPointerLeave={() => {
+        pointerTiltRef.current = { x: 0, y: 0, inside: false };
+      }}
+      className="h-[88px] w-[88px] rounded-xl border border-line bg-raised/70 flex items-center justify-center shrink-0"
+    >
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Interactive 3D rotating achievement prism"
+        className="w-[84px] h-[84px] block"
+      />
+    </div>
+  );
+};
+
+interface WinCard3DProps {
+  item: WinItem;
+  index: number;
+  position: 'left' | 'center' | 'right';
+  reduced: boolean;
+  onSelectCenter: (item: WinItem) => void;
+  onPromoteSide: (index: number) => void;
+}
+
+const WinCard3D: React.FC<WinCard3DProps> = ({
+  item,
+  index,
+  position,
+  reduced,
+  onSelectCenter,
+  onPromoteSide,
+}) => {
+  const isCenter = position === 'center';
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(tiltX, { stiffness: 220, damping: 24 });
+  const smoothTiltY = useSpring(tiltY, { stiffness: 220, damping: 24 });
+
+  const stageRotateY = reduced ? 0 : position === 'left' ? 11 : position === 'right' ? -11 : 0;
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX.set(-ny * 8);
+    tiltY.set(nx * 10);
+  };
+
+  const handlePointerLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
+  return (
+    <motion.div
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0, y: 14, scale: 0.94, rotateY: stageRotateY }}
+      animate={{
+        opacity: isCenter ? 1 : 0.88,
+        y: isCenter ? 0 : 8,
+        scale: isCenter ? 1.02 : 0.94,
+        rotateY: stageRotateY,
+      }}
+      whileHover={reduced ? undefined : { y: isCenter ? -6 : 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 240, damping: 26 }}
+      style={{ transformPerspective: 1200 }}
+      className={isCenter ? 'z-10' : 'z-0'}
+    >
+      <motion.article
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={
+          reduced
+            ? undefined
+            : {
+                transformPerspective: 1100,
+                rotateX: smoothTiltX,
+                rotateY: smoothTiltY,
+              }
+        }
+        className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] h-full transition-colors duration-150 ${
+          isCenter
+            ? 'bg-sand text-night border-sand'
+            : 'bg-raised text-fg border-line hover:border-edge'
+        }`}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                {item.number} · {item.issuer}
+              </p>
+              <p className={`text-[0.9375rem] ${isCenter ? 'text-night' : 'text-fg-3'}`}>
+                {item.context}
+              </p>
+            </div>
+            <WinIcon type={item.iconType} active={isCenter} reduced={reduced} />
+          </div>
+
+          <motion.p
+            key={`${item.number}-${isCenter ? 'center' : 'side'}`}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
+              isCenter ? 'text-night' : 'text-sand'
+            }`}
+          >
+            {item.result}
+          </motion.p>
+
+          <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
+            {item.event}
+          </h3>
+
+          {isCenter && item.number === '01' ? (
+            <Dots806Canvas reduced={reduced} />
+          ) : (
+            <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+              {item.description}
+            </p>
+          )}
+        </div>
+
+        <div className="pt-5 flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            {item.tags.map((tag) => (
+              <span
+                key={tag}
+                className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
+                  isCenter ? 'border-night/30 text-night' : 'border-line text-fg-2'
+                }`}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div>
+            {isCenter ? (
+              <button
+                type="button"
+                onClick={() => onSelectCenter(item)}
+                className="btn bg-night text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
+              >
+                View details
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onPromoteSide(index)}
+                className="btn btn-line text-[0.9375rem] cursor-pointer"
+              >
+                Show
+              </button>
+            )}
+          </div>
+        </div>
+      </motion.article>
     </motion.div>
   );
 };
@@ -250,121 +693,38 @@ export const CertificationsSection: React.FC = () => {
     >
       <div className="max-w-page mx-auto">
         <FadeIn delay={0} y={12} className="mb-10 sm:mb-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2>Wins</h2>
-            <p className="text-[0.9375rem] font-medium text-fg-3">
-              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div>
+              <h2>Wins</h2>
+              <p className="text-[1.25rem] text-fg-2 mt-3 max-w-[65ch]">
+                Hackathons, mostly. Little sleep, good teams.
+              </p>
+            </div>
+            <div className="flex items-center gap-4">
+              <WinTrophy3DCanvas activeIndex={activeIndex} reduced={prefersReducedMotion} />
+              <p className="text-[0.9375rem] font-medium text-fg-3">
+                {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              </p>
+            </div>
           </div>
-          <p className="text-[1.25rem] text-fg-2 mt-3 max-w-[65ch]">
-            Hackathons, mostly. Little sleep, good teams.
-          </p>
         </FadeIn>
 
-        {/* Desktop Animated 3-Card Deck */}
+        {/* Desktop 3D Perspective 3-Card Deck */}
         <div
           onKeyDown={handleDeckKeyDown}
-          className="hidden lg:grid lg:grid-cols-3 gap-5 items-stretch"
+          className="hidden lg:grid lg:grid-cols-3 gap-6 items-stretch"
         >
-          {visibleSlots.map(({ item, index, position }) => {
-            const isCenter = position === 'center';
-            return (
-              <motion.article
-                key={item.number}
-                layout={!prefersReducedMotion}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
-                animate={{
-                  opacity: isCenter ? 1 : 0.88,
-                  y: 0,
-                  scale: isCenter ? 1.02 : 0.97,
-                }}
-                whileHover={
-                  prefersReducedMotion
-                    ? undefined
-                    : { y: -6, opacity: 1, transition: { duration: 0.16 } }
-                }
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] transition-colors duration-150 ${
-                  isCenter
-                    ? 'bg-sand text-night border-sand z-10'
-                    : 'bg-raised text-fg border-line hover:border-edge'
-                }`}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-5">
-                    <div>
-                      <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-night' : 'text-fg-2'}`}>
-                        {item.number} · {item.issuer}
-                      </p>
-                      <p className={`text-[0.9375rem] ${isCenter ? 'text-night' : 'text-fg-3'}`}>
-                        {item.context}
-                      </p>
-                    </div>
-                    <WinIcon type={item.iconType} active={isCenter} reduced={prefersReducedMotion} />
-                  </div>
-
-                  <motion.p
-                    key={`${item.number}-${isCenter ? 'center' : 'side'}`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: 'easeOut' }}
-                    className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
-                      isCenter ? 'text-night' : 'text-sand'
-                    }`}
-                  >
-                    {item.result}
-                  </motion.p>
-
-                  <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
-                    {item.event}
-                  </h3>
-
-                  {isCenter && item.number === '01' ? (
-                    <Dots806Canvas reduced={prefersReducedMotion} />
-                  ) : (
-                    <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-5 flex flex-col gap-4">
-                  <div className="flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
-                          isCenter ? 'border-night/30 text-night' : 'border-line text-fg-2'
-                        }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div>
-                    {isCenter ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedWin(item)}
-                        className="btn bg-night text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
-                      >
-                        View details
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setActiveIndex(index)}
-                        className="btn btn-line text-[0.9375rem] cursor-pointer"
-                      >
-                        Show
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+          {visibleSlots.map(({ item, index, position }) => (
+            <WinCard3D
+              key={item.number}
+              item={item}
+              index={index}
+              position={position}
+              reduced={prefersReducedMotion}
+              onSelectCenter={setSelectedWin}
+              onPromoteSide={setActiveIndex}
+            />
+          ))}
         </div>
 
         {/* Mobile Swipeable Scroll-Snap Row */}

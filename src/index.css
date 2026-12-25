@@ -6,6 +6,9 @@
   :root {
     --color-night: #0A0A0A;
     --color-vermilion: #FF6240;
+    --color-sand: #E9D8BC;
+    --color-steel: #8DB4DC;
+    --color-fg-2: #B8B8B8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { color-scheme: dark; scroll-behavior: smooth; }
