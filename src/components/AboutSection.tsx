@@ -41,13 +41,13 @@ export const AboutSection: React.FC = () => {
       id="about"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative bg-night border-b border-line min-h-[760px] flex flex-col items-center justify-center py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
+      className="relative bg-plum min-h-[720px] flex flex-col items-center justify-center py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
       {/* Desktop 4 Corner Animated Artworks */}
       <FadeIn
         delay={0.05}
         y={12}
-        className="hidden md:block absolute top-[6%] left-[2%] lg:left-[4%] w-[150px] lg:w-[190px]"
+        className="hidden md:block absolute top-[6%] left-[2%] lg:left-[4%] w-[160px] lg:w-[230px]"
       >
         <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
       </FadeIn>
@@ -55,7 +55,7 @@ export const AboutSection: React.FC = () => {
       <FadeIn
         delay={0.12}
         y={12}
-        className="hidden md:block absolute bottom-[8%] left-[3%] lg:left-[7%] w-[140px] lg:w-[175px]"
+        className="hidden md:block absolute bottom-[8%] left-[3%] lg:left-[6%] w-[160px] lg:w-[230px]"
       >
         <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
       </FadeIn>
@@ -63,7 +63,7 @@ export const AboutSection: React.FC = () => {
       <FadeIn
         delay={0.08}
         y={12}
-        className="hidden md:block absolute top-[6%] right-[2%] lg:right-[4%] w-[150px] lg:w-[190px]"
+        className="hidden md:block absolute top-[6%] right-[2%] lg:right-[4%] w-[160px] lg:w-[230px]"
       >
         <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
       </FadeIn>
@@ -71,13 +71,13 @@ export const AboutSection: React.FC = () => {
       <FadeIn
         delay={0.16}
         y={12}
-        className="hidden md:block absolute bottom-[8%] right-[3%] lg:right-[7%] w-[150px] lg:w-[190px]"
+        className="hidden md:block absolute bottom-[8%] right-[3%] lg:right-[6%] w-[160px] lg:w-[230px]"
       >
         <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
       </FadeIn>
 
       {/* Center Content */}
-      <div className="relative z-10 flex flex-col items-center gap-8 sm:gap-10 max-w-[500px] w-full">
+      <div className="relative z-10 flex flex-col items-center gap-8 sm:gap-10 max-w-[440px] lg:max-w-[500px] w-full">
         <FadeIn delay={0} y={12}>
           <h2 className="text-center">About me</h2>
         </FadeIn>
@@ -85,10 +85,14 @@ export const AboutSection: React.FC = () => {
         <div className="flex flex-col gap-5 w-full">
           <AnimatedText
             text={ABOUT_P1}
+            baseClassName="text-fg-2"
+            highlight={['agent', 'security,']}
             className="text-[1.25rem] leading-[1.55] text-left max-w-[65ch]"
           />
           <AnimatedText
             text={ABOUT_P2}
+            baseClassName="text-fg-2"
+            highlight={['9.3', 'CGPA.']}
             className="text-[1.25rem] leading-[1.55] text-left max-w-[65ch]"
           />
         </div>

@@ -3,19 +3,28 @@ import { motion, useScroll, useTransform, useReducedMotion, MotionValue } from '
 
 interface WordProps {
   word: string;
+  baseClassName: string;
+  highlighted: boolean;
   progress: MotionValue<number>;
   range: [number, number];
 }
 
-const AnimatedWord: React.FC<WordProps> = ({ word, progress, range }) => {
+const AnimatedWord: React.FC<WordProps> = ({
+  word,
+  baseClassName,
+  highlighted,
+  progress,
+  range,
+}) => {
   const opacity = useTransform(progress, range, [0, 1]);
+  const activeColorClass = highlighted ? 'text-sand' : 'text-fg';
 
   return (
     <span className="relative inline-block">
-      <span className="text-fg-3">{word}</span>
+      <span className={baseClassName}>{word}</span>
       <motion.span
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 text-fg"
+        className={`pointer-events-none absolute left-0 top-0 ${activeColorClass}`}
         style={{ opacity }}
       >
         {word}
@@ -26,12 +35,16 @@ const AnimatedWord: React.FC<WordProps> = ({ word, progress, range }) => {
 
 interface AnimatedTextProps {
   text: string;
+  baseClassName?: string;
+  highlight?: string[];
   className?: string;
   style?: React.CSSProperties;
 }
 
 export const AnimatedText: React.FC<AnimatedTextProps> = ({
   text,
+  baseClassName = 'text-fg-3',
+  highlight = [],
   className = '',
   style,
 }) => {
@@ -42,15 +55,22 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
     offset: ['start 0.85', 'end 0.35'],
   });
 
+  const words = text.split(' ');
+  const highlightSet = new Set(highlight);
+
   if (prefersReducedMotion) {
     return (
-      <p ref={containerRef} className={`text-fg ${className}`} style={style}>
-        {text}
+      <p ref={containerRef} className={className} style={style}>
+        {words.map((word, wordIdx) => (
+          <React.Fragment key={wordIdx}>
+            <span className={highlightSet.has(word) ? 'text-sand' : 'text-fg'}>{word}</span>
+            {wordIdx < words.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        ))}
       </p>
     );
   }
 
-  const words = text.split(' ');
   const totalWords = Math.max(1, words.length);
 
   return (
@@ -60,7 +80,13 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
         const end = (wordIdx + 1) / totalWords;
         return (
           <React.Fragment key={wordIdx}>
-            <AnimatedWord word={word} progress={scrollYProgress} range={[start, end]} />
+            <AnimatedWord
+              word={word}
+              baseClassName={baseClassName}
+              highlighted={highlightSet.has(word)}
+              progress={scrollYProgress}
+              range={[start, end]}
+            />
             {wordIdx < words.length - 1 ? ' ' : ''}
           </React.Fragment>
         );

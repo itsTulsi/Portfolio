@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { motion, MotionValue, useReducedMotion, useTransform } from 'framer-motion';
 
 interface ArtifactWrapperProps {
@@ -43,7 +43,7 @@ const ArtifactShell: React.FC<ArtifactWrapperProps> = ({
         }`}
       >
         <span className="font-semibold text-sand">{label}</span>
-        <span className="text-fg-3"> · {subtitle}</span>
+        <span className="text-fg-2"> · {subtitle}</span>
       </div>
     </motion.div>
   );
@@ -94,7 +94,7 @@ export const AegisArtifact: React.FC<{
               cy="100"
               r="74"
               fill="none"
-              className="stroke-line"
+              className="stroke-fg-3"
               strokeWidth="1.4"
               strokeDasharray="6 6"
               animate={reduced ? undefined : { rotate: 360 }}
@@ -112,7 +112,7 @@ export const AegisArtifact: React.FC<{
                     y1={nA.cy}
                     x2={nB.cx}
                     y2={nB.cy}
-                    className="stroke-line"
+                    className="stroke-fg-3"
                     strokeWidth="1.5"
                   />
                   <motion.line
@@ -148,17 +148,17 @@ export const AegisArtifact: React.FC<{
               />
             ))}
 
-            {/* Base plum hexagon core with sand inner diamond */}
+            {/* Sand hexagon core with plum inner diamond */}
             <polygon
               points="100,64 130,81 130,115 100,132 70,115 70,81"
-              className="fill-plum stroke-fg-2"
+              className="fill-sand stroke-night"
               strokeWidth="2"
               strokeLinejoin="round"
             />
             <polygon
               points="100,82 114,98 100,114 86,98"
-              className="fill-sand stroke-fg"
-              strokeWidth="1"
+              className="fill-plum stroke-night"
+              strokeWidth="1.4"
             />
 
             {/* Sequentially pulsed satellite nodes */}
@@ -188,8 +188,8 @@ export const AegisArtifact: React.FC<{
                   cx={node.cx}
                   cy={node.cy}
                   r={node.r}
-                  className={node.id === 0 ? 'fill-vermilion stroke-fg' : 'fill-raised stroke-fg-2'}
-                  strokeWidth="1.4"
+                  className={node.id === 0 ? 'fill-vermilion stroke-night' : 'fill-steel stroke-night'}
+                  strokeWidth="1.6"
                 />
               </g>
             ))}
@@ -220,7 +220,7 @@ export const RecallifyArtifact: React.FC<{
           animate={reduced ? undefined : { y: [0, -7, 0] }}
           transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
           className="relative w-full aspect-square flex items-center justify-center"
-          style={{ perspective: 720, transformStyle: 'preserve-3d' }}
+          style={{ perspective: 720 }}
         >
           {/* Pedestal Rings */}
           <svg
@@ -233,7 +233,7 @@ export const RecallifyArtifact: React.FC<{
               cy="158"
               rx="64"
               ry="16"
-              className="fill-plum stroke-fg-3"
+              className="fill-night stroke-fg-3"
               strokeWidth="1.4"
             />
             <ellipse
@@ -242,12 +242,12 @@ export const RecallifyArtifact: React.FC<{
               rx="42"
               ry="9"
               fill="none"
-              className="stroke-line"
+              className="stroke-fg-3"
               strokeWidth="1"
             />
           </svg>
 
-          {/* Back Card in Plum */}
+          {/* Back Card in Vermilion */}
           <motion.div
             animate={
               reduced
@@ -260,11 +260,11 @@ export const RecallifyArtifact: React.FC<{
                   }
             }
             transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute w-[56%] h-[62%] rounded-xl border border-fg-3 bg-plum"
+            className="absolute w-[56%] h-[62%] rounded-xl border border-night bg-vermilion"
             style={{ transformOrigin: 'center center' }}
           />
 
-          {/* Middle Card in Raised */}
+          {/* Middle Card in Steel */}
           <motion.div
             animate={
               reduced
@@ -276,19 +276,19 @@ export const RecallifyArtifact: React.FC<{
                   }
             }
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            className="absolute w-[56%] h-[62%] rounded-xl border border-fg-2 bg-raised p-2.5 flex flex-col justify-between"
+            className="absolute w-[56%] h-[62%] rounded-xl border border-night bg-steel p-2.5 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="h-2 w-2 rounded-full bg-vermilion" />
-              <span className="h-1.5 w-8 rounded-sm bg-fg-3" />
+              <span className="h-1.5 w-8 rounded-sm bg-night" />
             </div>
             <div className="space-y-1.5">
-              <div className="h-1.5 w-4/5 rounded-sm bg-sand" />
-              <div className="h-1.5 w-3/5 rounded-sm bg-line" />
+              <div className="h-1.5 w-4/5 rounded-sm bg-night" />
+              <div className="h-1.5 w-3/5 rounded-sm bg-night" />
             </div>
           </motion.div>
 
-          {/* Front Highlight Card */}
+          {/* Front Highlight Card in Sand */}
           <motion.div
             animate={
               reduced
@@ -301,17 +301,17 @@ export const RecallifyArtifact: React.FC<{
                   }
             }
             transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="relative w-[56%] h-[62%] rounded-xl border border-sand bg-surface p-3 flex flex-col justify-between"
+            className="relative w-[56%] h-[62%] rounded-xl border border-night bg-sand p-3 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
-              <span className="h-2.5 w-2.5 rounded-full bg-sand" />
-              <span className="h-1.5 w-7 rounded-sm bg-fg-2" />
+              <span className="h-2.5 w-2.5 rounded-full bg-vermilion" />
+              <span className="h-1.5 w-7 rounded-sm bg-night" />
             </div>
 
             <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-sm bg-fg" />
-              <div className="h-1.5 w-4/5 rounded-sm bg-fg-2" />
-              <div className="h-1.5 w-2/3 rounded-sm bg-vermilion" />
+              <div className="h-1.5 w-full rounded-sm bg-night" />
+              <div className="h-1.5 w-4/5 rounded-sm bg-night" />
+              <div className="h-1.5 w-2/3 rounded-sm bg-plum" />
             </div>
           </motion.div>
         </motion.div>
@@ -327,6 +327,8 @@ export const EcoScanArtifact: React.FC<{
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }> = ({ mouseX, mouseY }) => {
+  const clipId = `eco-globe-clip-${useId().replace(/:/g, '')}`;
+
   return (
     <ArtifactShell
       label="EcoScan"
@@ -343,41 +345,41 @@ export const EcoScanArtifact: React.FC<{
         >
           <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible" aria-hidden="true">
             <defs>
-              <clipPath id="eco-globe-clip">
+              <clipPath id={clipId}>
                 <circle cx="96" cy="112" r="58" />
               </clipPath>
             </defs>
 
-            {/* Base plum sphere */}
+            {/* Steel globe sphere */}
             <circle
               cx="96"
               cy="112"
               r="58"
-              className="fill-plum stroke-fg-2"
-              strokeWidth="1.8"
+              className="fill-steel stroke-night"
+              strokeWidth="2"
             />
 
             {/* Latitude & Longitude Wireframe */}
-            <g clipPath="url(#eco-globe-clip)" opacity={hovered ? 0.95 : 0.75}>
-              <ellipse cx="96" cy="112" rx="58" ry="19" fill="none" className="stroke-fg-2" strokeWidth="1" />
-              <ellipse cx="96" cy="90" rx="52" ry="13" fill="none" className="stroke-fg-3" strokeWidth="0.9" />
-              <ellipse cx="96" cy="134" rx="52" ry="13" fill="none" className="stroke-fg-3" strokeWidth="0.9" />
-              <ellipse cx="96" cy="112" rx="24" ry="58" fill="none" className="stroke-fg-2" strokeWidth="1" />
-              <ellipse cx="96" cy="112" rx="44" ry="58" fill="none" className="stroke-fg-3" strokeWidth="0.9" />
+            <g clipPath={`url(#${clipId})`} opacity={hovered ? 0.85 : 0.65}>
+              <ellipse cx="96" cy="112" rx="58" ry="19" fill="none" className="stroke-night" strokeWidth="1.1" />
+              <ellipse cx="96" cy="90" rx="52" ry="13" fill="none" className="stroke-night" strokeWidth="1" />
+              <ellipse cx="96" cy="134" rx="52" ry="13" fill="none" className="stroke-night" strokeWidth="1" />
+              <ellipse cx="96" cy="112" rx="24" ry="58" fill="none" className="stroke-night" strokeWidth="1.1" />
+              <ellipse cx="96" cy="112" rx="44" ry="58" fill="none" className="stroke-night" strokeWidth="1" />
             </g>
 
-            {/* Route Arc & Live Animated Dash */}
+            {/* Route Arc & Moving Vermilion Dash */}
             <path
               d="M 56 128 Q 88 86 132 82"
               fill="none"
-              className="stroke-line"
+              className="stroke-night"
               strokeWidth="2.4"
               strokeLinecap="round"
             />
             <motion.path
               d="M 56 128 Q 88 86 132 82"
               fill="none"
-              className="stroke-sand"
+              className="stroke-vermilion"
               strokeWidth={hovered ? '3' : '2.5'}
               strokeLinecap="round"
               strokeDasharray="20 75"
@@ -385,18 +387,16 @@ export const EcoScanArtifact: React.FC<{
               transition={{ duration: 2.1, repeat: Infinity, ease: 'linear' }}
             />
 
-            <motion.path
+            <path
               d="M 76 146 Q 112 128 132 82"
               fill="none"
-              className="stroke-fg-2"
+              className="stroke-night"
               strokeWidth="1.5"
-              strokeDasharray="14 60"
-              animate={reduced ? undefined : { strokeDashoffset: [74, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+              strokeDasharray="6 6"
             />
 
-            <circle cx="56" cy="128" r="4.2" className="fill-vermilion stroke-fg" strokeWidth="1" />
-            <circle cx="76" cy="146" r="3.4" className="fill-sand stroke-night" strokeWidth="0.8" />
+            <circle cx="56" cy="128" r="4.2" className="fill-vermilion stroke-night" strokeWidth="1.2" />
+            <circle cx="76" cy="146" r="3.4" className="fill-sand stroke-night" strokeWidth="1" />
 
             {/* Landing Pulse Ring */}
             <motion.ellipse
@@ -406,11 +406,11 @@ export const EcoScanArtifact: React.FC<{
               ry="4.5"
               fill="none"
               className="stroke-vermilion"
-              strokeWidth="1.4"
+              strokeWidth="1.6"
               animate={
                 reduced
-                  ? { opacity: 0.5 }
-                  : { opacity: [0.9, 0.15, 0.9], scale: [0.7, 1.45, 0.7] }
+                  ? { opacity: 0.6 }
+                  : { opacity: [0.9, 0.2, 0.9], scale: [0.7, 1.45, 0.7] }
               }
               transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
               style={{ transformOrigin: '132px 82px' }}
@@ -423,8 +423,8 @@ export const EcoScanArtifact: React.FC<{
             >
               <path
                 d="M 132 80 C 132 80, 118 63, 118 53 A 14 14 0 1 1 146 53 C 146 63, 132 80, 132 80 Z"
-                className="fill-sand stroke-fg"
-                strokeWidth="1.4"
+                className="fill-sand stroke-night"
+                strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               <circle cx="132" cy="53" r="5" className="fill-vermilion" />
@@ -443,6 +443,8 @@ export const QBitXArtifact: React.FC<{
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }> = ({ mouseX, mouseY }) => {
+  const clipId = `qbit-wave-clip-box-${useId().replace(/:/g, '')}`;
+
   return (
     <ArtifactShell
       label="QBitX"
@@ -459,7 +461,7 @@ export const QBitXArtifact: React.FC<{
         >
           <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible" aria-hidden="true">
             <defs>
-              <clipPath id="qbit-wave-clip-box">
+              <clipPath id={clipId}>
                 <rect x="34" y="140" width="132" height="36" rx="10" />
               </clipPath>
             </defs>
@@ -480,7 +482,7 @@ export const QBitXArtifact: React.FC<{
                 className="stroke-fg-2"
                 strokeWidth="2.2"
               />
-              <circle cx="164" cy="60" r="4.8" className="fill-sand stroke-fg" strokeWidth="1.2" />
+              <circle cx="164" cy="60" r="4.8" className="fill-sand stroke-night" strokeWidth="1.4" />
             </motion.g>
 
             {/* Orbital Ring 2 */}
@@ -499,7 +501,7 @@ export const QBitXArtifact: React.FC<{
                 className="stroke-fg-3"
                 strokeWidth="2"
               />
-              <circle cx="44" cy="51" r="4.5" className="fill-vermilion stroke-fg" strokeWidth="1.2" />
+              <circle cx="44" cy="51" r="4.5" className="fill-steel stroke-night" strokeWidth="1.4" />
             </motion.g>
 
             {/* Outer dashed equator */}
@@ -514,35 +516,35 @@ export const QBitXArtifact: React.FC<{
                 rx="54"
                 ry="54"
                 fill="none"
-                className="stroke-line"
+                className="stroke-fg-3"
                 strokeWidth="1.2"
                 strokeDasharray="10 8"
               />
             </motion.g>
 
-            {/* Core Sphere in Plum + Sand Rim */}
+            {/* Centre Ball in Vermilion */}
             <circle
               cx="100"
               cy="88"
               r="24"
-              className="fill-plum stroke-sand"
-              strokeWidth="1.8"
+              className="fill-vermilion stroke-night"
+              strokeWidth="2"
             />
-            <circle cx="92" cy="79" r="4" className="fill-fg" opacity="0.7" />
+            <circle cx="92" cy="79" r="4" className="fill-sand" />
 
-            {/* Waveform Box */}
+            {/* Wave Box in Night */}
             <rect
               x="34"
               y="140"
               width="132"
               height="36"
               rx="10"
-              className="fill-raised stroke-line"
-              strokeWidth="1.2"
+              className="fill-night stroke-night"
+              strokeWidth="1.6"
             />
 
             {/* Continuously Animated Quantum Sine Waveform */}
-            <g clipPath="url(#qbit-wave-clip-box)">
+            <g clipPath={`url(#${clipId})`}>
               <motion.path
                 d="M 0 158 Q 16 144 33 158 T 66 158 T 99 158 T 132 158 T 165 158 T 198 158 T 231 158"
                 fill="none"
