@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Trophy, Award, Code2, X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
@@ -72,6 +72,123 @@ const WINS: WinItem[] = [
     iconType: 'code',
   },
 ];
+
+const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animatedOnceRef = useRef(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const styles = getComputedStyle(document.documentElement);
+    const vermilion = styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)';
+    const nightMuted = 'rgba(10, 10, 10, 0.24)';
+
+    const COLS = 31;
+    const ROWS = 26; // 31 * 26 = 806 exact dots
+    const TOTAL = COLS * ROWS;
+    const HIGHLIGHT_IDX = 394; // prominent interior dot landing last
+
+    const drawDots = (progress: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(220, rect.width || 280);
+      const cssH = Math.max(104, rect.height || 120);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const padX = 6;
+      const padY = 6;
+      const stepX = (cssW - padX * 2) / (COLS - 1);
+      const stepY = (cssH - padY * 2) / (ROWS - 1);
+      const visibleCount = Math.floor(progress * (TOTAL - 1));
+
+      let drawn = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          if (idx === HIGHLIGHT_IDX) continue;
+          if (drawn <= visibleCount || progress >= 1) {
+            ctx.beginPath();
+            ctx.arc(padX + c * stepX, padY + r * stepY, 1.4, 0, Math.PI * 2);
+            ctx.fillStyle = nightMuted;
+            ctx.fill();
+          }
+          drawn++;
+        }
+      }
+
+      // Draw vermilion dot last at the end of the 700ms reveal
+      if (progress >= 0.96) {
+        const hr = Math.floor(HIGHLIGHT_IDX / COLS);
+        const hc = HIGHLIGHT_IDX % COLS;
+        ctx.beginPath();
+        ctx.arc(padX + hc * stepX, padY + hr * stepY, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = vermilion;
+        ctx.fill();
+      }
+    };
+
+    if (reduced || animatedOnceRef.current) {
+      drawDots(1);
+      const onResize = () => drawDots(1);
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => window.removeEventListener('resize', onResize);
+    }
+
+    let rafId = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        io.disconnect();
+        animatedOnceRef.current = true;
+        const start = performance.now();
+        const duration = 700;
+
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          drawDots(t);
+          if (t < 1) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        };
+        rafId = window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.25 }
+    );
+
+    drawDots(0);
+    io.observe(canvas);
+
+    return () => {
+      io.disconnect();
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [reduced]);
+
+  return (
+    <div data-mascot-zone="dots-806" className="my-4">
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="806 dots with one highlighted"
+        className="w-full h-[112px] block"
+      />
+      <p className="mt-2 text-[0.9375rem] font-medium text-night">
+        806 people took part. My team came first.
+      </p>
+    </div>
+  );
+};
 
 const WinIcon: React.FC<{
   type: WinItem['iconType'];
@@ -199,9 +316,13 @@ export const CertificationsSection: React.FC = () => {
                     {item.event}
                   </h3>
 
-                  <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
-                    {item.description}
-                  </p>
+                  {isCenter && item.number === '01' ? (
+                    <Dots806Canvas reduced={prefersReducedMotion} />
+                  ) : (
+                    <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                      {item.description}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-5 flex flex-col gap-4">
@@ -273,9 +394,13 @@ export const CertificationsSection: React.FC = () => {
                   <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
                     {item.event}
                   </h3>
-                  <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
-                    {item.description}
-                  </p>
+                  {isCenter && item.number === '01' ? (
+                    <Dots806Canvas reduced={prefersReducedMotion} />
+                  ) : (
+                    <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                      {item.description}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-5 flex flex-col gap-4">
