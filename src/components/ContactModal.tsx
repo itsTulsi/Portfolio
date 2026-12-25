@@ -13,6 +13,9 @@ type PortraitMood = 'rest' | 'down' | 'grin' | 'hearts';
 
 const CONTACT_PORTRAIT_MOODS: PortraitMood[] = ['rest', 'down', 'grin', 'hearts'];
 
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const DEFAULT_WEB3FORMS_KEY = 'cddd8a26-d3c1-47f0-8501-48c4719ea909';
+
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -70,50 +73,56 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorText('');
-    const endpoint = import.meta.env.VITE_FORM_ENDPOINT as string | undefined;
+    const customEndpoint = (import.meta.env.VITE_FORM_ENDPOINT as string | undefined)?.trim();
+    const web3formsKey =
+      (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim() || DEFAULT_WEB3FORMS_KEY;
+    const endpoint = customEndpoint || WEB3FORMS_ENDPOINT;
+    const isWeb3Forms = endpoint === WEB3FORMS_ENDPOINT;
 
-    if (endpoint && endpoint.trim()) {
-      setSubmitState('sending');
-      try {
-        const response = await fetch(endpoint.trim(), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
+    setSubmitState('sending');
+    try {
+      const payload = isWeb3Forms
+        ? {
+            access_key: web3formsKey,
+            subject: `Portfolio inquiry from ${name.trim() || 'visitor'}`,
+            from_name: 'Tulsi Portfolio',
+            replyto: emailInput.trim(),
             name: name.trim(),
             email: emailInput.trim(),
             message: message.trim(),
-          }),
-        });
+            botcheck: '',
+          }
+        : {
+            name: name.trim(),
+            email: emailInput.trim(),
+            message: message.trim(),
+          };
 
-        if (response.ok) {
-          setSubmitState('sent');
-          setName('');
-          setEmailInput('');
-          setMessage('');
-        } else {
-          setSubmitState('error');
-          setErrorText('Could not send right now. Please try email directly.');
-        }
-      } catch {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = (await response.json().catch(() => null)) as
+        | { success?: boolean; message?: string }
+        | null;
+
+      if (response.ok && (!isWeb3Forms || result?.success !== false)) {
+        setSubmitState('sent');
+        setName('');
+        setEmailInput('');
+        setMessage('');
+      } else {
         setSubmitState('error');
-        setErrorText('Network error while sending. Please try email directly.');
+        setErrorText(result?.message || 'Could not send right now. Please try email directly.');
       }
-      return;
-    }
-
-    const subject = `Portfolio inquiry from ${name.trim() || 'visitor'}`;
-    const body = `From: ${name.trim()} (${emailInput.trim()})\n\n${message.trim()}`;
-    const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    try {
-      window.location.href = mailtoHref;
-      setSubmitState('mailto-opened');
     } catch {
       setSubmitState('error');
-      setErrorText('Could not open your email client. Copy the address above instead.');
+      setErrorText('Network error while sending. Please try email directly.');
     }
   };
 
@@ -323,7 +332,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                 <button
                   type="submit"
                   disabled={submitState === 'sending'}
-                  className="btn btn-main w-full text-base disabled:opacity-60"
+                  className="btn btn-main w-full text-base disabled:opacity-60 cursor-pointer"
                 >
                   {submitState === 'sending' ? 'Sending...' : 'Send message'}
                   <ArrowUpRight className="h-4 w-4" />
