@@ -3,26 +3,25 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html,
-  body,
-  #root {
-    background: #0C0C0C;
-    font-family: 'Kanit', sans-serif;
-    scroll-behavior: smooth;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { @apply bg-night font-sans text-fg-2; font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { @apply text-fg; text-wrap: balance; }
+  h1 { font-size: clamp(3.5rem, 13vw, 13rem); font-weight: 750; font-stretch: 115%; line-height: 0.95; letter-spacing: -0.03em; }
+  h2 { font-size: clamp(2.25rem, 5vw, 4.5rem); font-weight: 700; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; }
+  h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 650; font-stretch: 105%; line-height: 1.2; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid #FF6240; outline-offset: 3px; }
 }
-
-.hero-heading {
-  background: linear-gradient(180deg, #646973 0%, #BBCCD7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 font-semibold transition-colors; min-height: 48px; }
+  .btn-main { @apply bg-vermilion text-night hover:bg-vermilion-hover; }
+  .btn-line { @apply border border-edge text-fg hover:border-fg hover:bg-raised; }
+  .link { @apply text-steel underline underline-offset-4 hover:text-fg; }
+  .tag { @apply rounded-md border border-line px-2.5 py-1 text-fg-2; font-size: 0.875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Hero portrait with magnet */
@@ -95,15 +94,6 @@
 
 .ticker-track:hover {
   animation-play-state: paused;
-}
-
-@media (pointer: fine) and (any-hover: hover) {
-  body.has-mascot-cursor,
-  body.has-mascot-cursor *,
-  body.has-mascot-cursor *::before,
-  body.has-mascot-cursor *::after {
-    cursor: none !important;
-  }
 }
 
 @keyframes mascot-bob {

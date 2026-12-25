@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 type TagName = keyof JSX.IntrinsicElements;
 
@@ -18,7 +18,6 @@ interface FadeInProps {
   children: React.ReactNode;
   delay?: number;
   duration?: number;
-  x?: number;
   y?: number;
   as?: TagName;
   className?: string;
@@ -28,24 +27,36 @@ interface FadeInProps {
 export const FadeIn: React.FC<FadeInProps> = ({
   children,
   delay = 0,
-  duration = 0.7,
-  x = 0,
-  y = 30,
+  duration = 0.4,
+  y = 12,
   as = 'div',
   className = '',
   style,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const clampedDuration = Math.min(0.4, Math.max(0, duration));
+  const clampedY = Math.max(-12, Math.min(12, y));
+
+  if (prefersReducedMotion) {
+    const PlainTag = as as React.ElementType;
+    return (
+      <PlainTag className={className} style={style}>
+        {children}
+      </PlainTag>
+    );
+  }
+
   const MotionTag = getMotionComponent(as) as React.ComponentType<Record<string, unknown>>;
 
   return (
     <MotionTag
-      initial={{ opacity: 0, x, y }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: '50px', amount: 0 }}
+      initial={{ opacity: 0, y: clampedY }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '40px', amount: 0 }}
       transition={{
-        duration,
+        duration: clampedDuration,
         delay,
-        ease: [0.25, 0.1, 0.25, 1],
+        ease: 'easeOut',
       }}
       className={className}
       style={style}
