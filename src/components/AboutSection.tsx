@@ -41,40 +41,64 @@ export const AboutSection: React.FC = () => {
       id="about"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-x-clip"
+      className="relative bg-night border-b border-line min-h-[760px] flex flex-col items-center justify-center py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
-      <div className="max-w-page mx-auto grid grid-cols-1 min-[900px]:grid-cols-2 items-center gap-12 lg:gap-16">
-        {/* Left: Heading + Bio */}
-        <div className="flex flex-col items-start gap-6">
-          <FadeIn delay={0} y={12}>
-            <h2>About me</h2>
-          </FadeIn>
+      {/* Desktop 4 Corner Animated Artworks */}
+      <FadeIn
+        delay={0.05}
+        y={12}
+        className="hidden md:block absolute top-[6%] left-[2%] lg:left-[4%] w-[150px] lg:w-[190px]"
+      >
+        <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
+      </FadeIn>
 
+      <FadeIn
+        delay={0.12}
+        y={12}
+        className="hidden md:block absolute bottom-[8%] left-[3%] lg:left-[7%] w-[140px] lg:w-[175px]"
+      >
+        <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
+      </FadeIn>
+
+      <FadeIn
+        delay={0.08}
+        y={12}
+        className="hidden md:block absolute top-[6%] right-[2%] lg:right-[4%] w-[150px] lg:w-[190px]"
+      >
+        <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
+      </FadeIn>
+
+      <FadeIn
+        delay={0.16}
+        y={12}
+        className="hidden md:block absolute bottom-[8%] right-[3%] lg:right-[7%] w-[150px] lg:w-[190px]"
+      >
+        <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
+      </FadeIn>
+
+      {/* Center Content */}
+      <div className="relative z-10 flex flex-col items-center gap-8 sm:gap-10 max-w-[500px] w-full">
+        <FadeIn delay={0} y={12}>
+          <h2 className="text-center">About me</h2>
+        </FadeIn>
+
+        <div className="flex flex-col gap-5 w-full">
           <AnimatedText
             text={ABOUT_P1}
-            className="text-[1.25rem] leading-[1.55] max-w-[65ch] text-left"
+            className="text-[1.25rem] leading-[1.55] text-left max-w-[65ch]"
           />
-
           <AnimatedText
             text={ABOUT_P2}
-            className="text-[1.25rem] leading-[1.55] max-w-[65ch] text-left"
+            className="text-[1.25rem] leading-[1.55] text-left max-w-[65ch]"
           />
         </div>
 
-        {/* Right: 2x2 Project Artworks Grid */}
-        <div className="grid grid-cols-2 gap-4 sm:gap-5">
-          <FadeIn delay={0.05} y={12}>
-            <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
-          </FadeIn>
-          <FadeIn delay={0.1} y={12}>
-            <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
-          </FadeIn>
-          <FadeIn delay={0.15} y={12}>
-            <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
-          </FadeIn>
-          <FadeIn delay={0.2} y={12}>
-            <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
-          </FadeIn>
+        {/* Phone Fallback Row (zero corner overlap on small screens) */}
+        <div className="grid grid-cols-2 gap-4 w-full max-w-[320px] pt-4 md:hidden">
+          <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
+          <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
+          <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
+          <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
         </div>
       </div>
     </section>

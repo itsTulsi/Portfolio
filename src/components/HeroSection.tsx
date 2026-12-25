@@ -7,13 +7,13 @@ interface HeroSectionProps {
   onContactClick: () => void;
 }
 
-type NavId = 'projects' | 'about' | 'experience' | 'services';
+type NavId = 'about' | 'projects' | 'services' | 'experience';
 
 const NAV_LINKS: { id: NavId; label: string; href: string }[] = [
-  { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'about', label: 'About', href: '#about' },
-  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'services', label: 'Skills', href: '#services' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {

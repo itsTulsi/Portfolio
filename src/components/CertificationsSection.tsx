@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Trophy, Award, Code2, X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { useDialogA11y } from '../lib/useDialogA11y';
@@ -73,17 +73,29 @@ const WINS: WinItem[] = [
   },
 ];
 
-const WinIcon: React.FC<{ type: WinItem['iconType']; active: boolean }> = ({ type, active }) => {
+const WinIcon: React.FC<{
+  type: WinItem['iconType'];
+  active: boolean;
+  reduced: boolean;
+}> = ({ type, active, reduced }) => {
   const boxClass = active
     ? 'border-night/25 bg-night/10 text-night'
     : 'border-line bg-surface text-fg-2';
 
   return (
-    <div className={`h-11 w-11 rounded-md border flex items-center justify-center shrink-0 ${boxClass}`}>
+    <motion.div
+      animate={
+        reduced || !active
+          ? undefined
+          : { y: [0, -3, 0], rotate: [0, -4, 4, 0] }
+      }
+      transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+      className={`h-11 w-11 rounded-md border flex items-center justify-center shrink-0 ${boxClass}`}
+    >
       {type === 'trophy' && <Trophy className="h-5 w-5" aria-hidden="true" />}
       {type === 'award' && <Award className="h-5 w-5" aria-hidden="true" />}
       {type === 'code' && <Code2 className="h-5 w-5" aria-hidden="true" />}
-    </div>
+    </motion.div>
   );
 };
 
@@ -91,38 +103,71 @@ export const CertificationsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedWin, setSelectedWin] = useState<WinItem | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
   useDialogA11y(Boolean(selectedWin), () => setSelectedWin(null), dialogRef);
 
   const total = WINS.length;
   const prevIndex = (activeIndex - 1 + total) % total;
   const nextIndex = (activeIndex + 1) % total;
 
+  const visibleSlots = [
+    { item: WINS[prevIndex], index: prevIndex, position: 'left' as const },
+    { item: WINS[activeIndex], index: activeIndex, position: 'center' as const },
+    { item: WINS[nextIndex], index: nextIndex, position: 'right' as const },
+  ];
+
+  const handleDeckKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setActiveIndex(prevIndex);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setActiveIndex(nextIndex);
+    }
+  };
+
   return (
     <section
       id="certifications"
-      className="bg-surface border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
+      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
     >
       <div className="max-w-page mx-auto">
         <FadeIn delay={0} y={12}>
-          <h2 className="mb-10 sm:mb-12">Wins</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 mb-10 sm:mb-12">
+            <h2>Wins</h2>
+            <p className="text-[0.9375rem] font-medium text-fg-3">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </p>
+          </div>
         </FadeIn>
 
-        {/* Swipeable row on phones with scroll snap; 3-card deck on lg+ */}
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0 items-stretch">
-          {WINS.map((item, idx) => {
-            const isCenter = idx === activeIndex;
-            const isDesktopNeighbor = idx === prevIndex || idx === nextIndex;
-            const desktopVisibility = isCenter || isDesktopNeighbor ? 'lg:flex' : 'lg:hidden';
-            const desktopOrder =
-              idx === prevIndex ? 'lg:order-1' : isCenter ? 'lg:order-2' : 'lg:order-3';
-
+        {/* Desktop Animated 3-Card Deck */}
+        <div
+          onKeyDown={handleDeckKeyDown}
+          className="hidden lg:grid lg:grid-cols-3 gap-5 items-stretch"
+        >
+          {visibleSlots.map(({ item, index, position }) => {
+            const isCenter = position === 'center';
             return (
-              <article
+              <motion.article
                 key={item.number}
-                className={`snap-center shrink-0 w-[86vw] sm:w-[70vw] lg:w-auto flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[340px] transition-colors duration-150 ${desktopVisibility} ${desktopOrder} ${
+                layout={!prefersReducedMotion}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
+                animate={{
+                  opacity: isCenter ? 1 : 0.88,
+                  y: 0,
+                  scale: isCenter ? 1.02 : 0.97,
+                }}
+                whileHover={
+                  prefersReducedMotion
+                    ? undefined
+                    : { y: -6, opacity: 1, transition: { duration: 0.16 } }
+                }
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] transition-colors duration-150 ${
                   isCenter
-                    ? 'bg-sand text-night border-sand'
-                    : 'bg-raised text-fg border-line'
+                    ? 'bg-sand text-night border-sand z-10'
+                    : 'bg-raised text-fg border-line hover:border-edge'
                 }`}
               >
                 <div>
@@ -135,16 +180,20 @@ export const CertificationsSection: React.FC = () => {
                         {item.context}
                       </p>
                     </div>
-                    <WinIcon type={item.iconType} active={isCenter} />
+                    <WinIcon type={item.iconType} active={isCenter} reduced={prefersReducedMotion} />
                   </div>
 
-                  <p
+                  <motion.p
+                    key={`${item.number}-${isCenter ? 'center' : 'side'}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
                     className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
                       isCenter ? 'text-night' : 'text-sand'
                     }`}
                   >
                     {item.result}
-                  </p>
+                  </motion.p>
 
                   <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
                     {item.event}
@@ -181,6 +230,79 @@ export const CertificationsSection: React.FC = () => {
                     ) : (
                       <button
                         type="button"
+                        onClick={() => setActiveIndex(index)}
+                        className="btn btn-line text-[0.9375rem] cursor-pointer"
+                      >
+                        Show
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+
+        {/* Mobile Swipeable Scroll-Snap Row */}
+        <div className="flex lg:hidden overflow-x-auto snap-x snap-mandatory gap-4 pb-4">
+          {WINS.map((item, idx) => {
+            const isCenter = idx === activeIndex;
+            return (
+              <article
+                key={item.number}
+                className={`snap-center shrink-0 w-[86vw] sm:w-[70vw] flex flex-col justify-between rounded-xl border p-6 min-h-[340px] transition-colors duration-150 ${
+                  isCenter ? 'bg-sand text-night border-sand' : 'bg-raised text-fg border-line'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div>
+                      <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                        {item.number} · {item.issuer}
+                      </p>
+                      <p className={`text-[0.9375rem] ${isCenter ? 'text-night' : 'text-fg-3'}`}>
+                        {item.context}
+                      </p>
+                    </div>
+                    <WinIcon type={item.iconType} active={isCenter} reduced={prefersReducedMotion} />
+                  </div>
+
+                  <p className={`text-3xl font-bold leading-none mb-2 ${isCenter ? 'text-night' : 'text-sand'}`}>
+                    {item.result}
+                  </p>
+                  <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
+                    {item.event}
+                  </h3>
+                  <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="pt-5 flex flex-col gap-4">
+                  <div className="flex flex-wrap gap-2">
+                    {item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
+                          isCenter ? 'border-night/30 text-night' : 'border-line text-fg-2'
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div>
+                    {isCenter ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedWin(item)}
+                        className="btn bg-night text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
+                      >
+                        View details
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
                         onClick={() => setActiveIndex(idx)}
                         className="btn btn-line text-[0.9375rem] cursor-pointer"
                       >
@@ -194,7 +316,7 @@ export const CertificationsSection: React.FC = () => {
           })}
         </div>
 
-        {/* Desktop Carousel Controls */}
+        {/* Desktop Carousel Controls with Animated Active Indicator */}
         <div className="mt-8 hidden lg:flex items-center justify-center gap-4">
           <button
             type="button"
@@ -216,13 +338,17 @@ export const CertificationsSection: React.FC = () => {
                   aria-selected={active}
                   aria-label={`Show ${win.event}`}
                   onClick={() => setActiveIndex(idx)}
-                  className="min-h-[44px] min-w-[32px] flex items-center justify-center cursor-pointer"
+                  className="relative min-h-[44px] min-w-[32px] flex items-center justify-center cursor-pointer"
                 >
-                  <span
-                    className={`block h-2 rounded-full transition-all duration-150 ${
-                      active ? 'w-8 bg-vermilion' : 'w-3 bg-edge hover:bg-fg-2'
-                    }`}
-                  />
+                  {active ? (
+                    <motion.span
+                      layoutId="wins-active-pill"
+                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                      className="block h-2 w-8 rounded-full bg-vermilion"
+                    />
+                  ) : (
+                    <span className="block h-2 w-3 rounded-full bg-edge hover:bg-fg-2 transition-colors" />
+                  )}
                 </button>
               );
             })}

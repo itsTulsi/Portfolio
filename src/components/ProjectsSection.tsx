@@ -168,7 +168,7 @@ const PROJECTS: ProjectItem[] = [
     number: '04',
     name: 'EcoScan',
     role: 'Team project',
-    pinned: false,
+    pinned: true,
     summary:
       'Reported waste is hard to verify and easy to fake. EcoScan maps reports live and checks before-and-after photos with vision models.',
     highlights: [
@@ -199,7 +199,7 @@ const PROJECTS: ProjectItem[] = [
     number: '05',
     name: 'SRM Redesign',
     role: '[ADD ROLE]',
-    pinned: false,
+    pinned: true,
     summary:
       'The university site is hard to explore for new students. This version adds a path builder and a playable 3D campus tour.',
     highlights: [
@@ -231,7 +231,7 @@ const PROJECTS: ProjectItem[] = [
     number: '06',
     name: 'QBitX',
     role: '[ADD ROLE]',
-    pinned: false,
+    pinned: true,
     summary:
       'Quantum noise is hard to picture. QBitX lets you add noise to a signal and compare an RLC filter with an LSTM predictor.',
     highlights: [
@@ -293,7 +293,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
     <article
       id={`project-${project.id}`}
       ref={runwayRef}
-      className={pinned ? 'relative md:h-[150vh]' : 'relative py-12 border-t border-line'}
+      className={pinned ? 'relative md:h-[135vh] border-t border-line first:border-t-0' : 'relative py-12 border-t border-line'}
     >
       <div
         className={
@@ -354,7 +354,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
                     {frame.label}
                   </span>
 
-                  <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-line bg-surface">
+                  <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-line bg-night">
                     <img
                       src={frame.src}
                       alt={frame.alt}
@@ -404,7 +404,7 @@ export const ProjectsSection: React.FC = () => {
   return (
     <section
       id="projects"
-      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)]"
+      className="bg-surface border-b border-line py-[clamp(72px,9vw,128px)]"
     >
       <div className="max-w-page mx-auto px-[clamp(20px,5vw,64px)] mb-8 sm:mb-12">
         <FadeIn delay={0} y={12}>

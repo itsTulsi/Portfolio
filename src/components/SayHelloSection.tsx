@@ -154,20 +154,20 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
             <a href="#" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
               Home
             </a>
+            <a href="#about" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              About
+            </a>
             <a href="#projects" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
               Projects
             </a>
-            <a href="#certifications" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
-              Wins
-            </a>
-            <a href="#about" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
-              About
+            <a href="#services" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              Skills
             </a>
             <a href="#experience" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
               Experience
             </a>
-            <a href="#services" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
-              Skills
+            <a href="#certifications" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              Wins
             </a>
           </nav>
 
