@@ -6,16 +6,18 @@ import clickImg from '../assets/cursor/click.png';
 type CursorState = 'idle' | 'hover' | 'click';
 
 const INTERACTIVE_SELECTOR =
-  'a, button, input, textarea, select, [role="button"], .contact-btn, .cursor-pointer, #magnetWrap';
+  'a, button, [role="button"], .contact-btn, #magnetWrap';
+const HIDDEN_OVER_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], [role="dialog"]';
 
 export const MascotCursor: React.FC = () => {
   const [enabled, setEnabled] = useState(false);
   const [cursorState, setCursorState] = useState<CursorState>('idle');
   const [visible, setVisible] = useState(false);
 
-  const dotRef = useRef<HTMLDivElement>(null);
   const mascotWrapRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<CursorState>('idle');
+  const visibleRef = useRef(false);
   const clickTimerRef = useRef<number>(0);
 
   useEffect(() => {
@@ -27,11 +29,16 @@ export const MascotCursor: React.FC = () => {
 
     let active = false;
     let rafId = 0;
-    let isVisible = false;
     let targetX = -200;
     let targetY = -200;
     let currX = targetX;
     let currY = targetY;
+
+    const setVisibility = (next: boolean) => {
+      if (visibleRef.current === next) return;
+      visibleRef.current = next;
+      setVisible(next);
+    };
 
     const resolveHoverState = (target: EventTarget | null): CursorState => {
       if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) {
@@ -53,17 +60,16 @@ export const MascotCursor: React.FC = () => {
       targetX = e.clientX;
       targetY = e.clientY;
 
-      // Keep the tiny hotspot dot locked 1:1 to exact pointer coordinates for zero-lag clicking
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+      if (e.target instanceof Element && e.target.closest(HIDDEN_OVER_SELECTOR)) {
+        setVisibility(false);
+        return;
       }
 
-      if (!isVisible) {
+      if (!visibleRef.current) {
         currX = targetX;
         currY = targetY;
-        isVisible = true;
-        setVisible(true);
       }
+      setVisibility(true);
 
       if (stateRef.current !== 'click') {
         applyState(resolveHoverState(e.target));
@@ -74,40 +80,34 @@ export const MascotCursor: React.FC = () => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
         return;
       }
+      if (e.target instanceof Element && e.target.closest(HIDDEN_OVER_SELECTOR)) {
+        return;
+      }
       window.clearTimeout(clickTimerRef.current);
       applyState('click');
       clickTimerRef.current = window.setTimeout(() => {
         const el = document.elementFromPoint(targetX, targetY);
         applyState(resolveHoverState(el));
-      }, 240);
+      }, 220);
     };
 
-    const onMouseLeave = () => {
-      isVisible = false;
-      setVisible(false);
-    };
-
-    const onMouseEnter = () => {
-      isVisible = true;
-      setVisible(true);
-    };
+    const onMouseLeave = () => setVisibility(false);
+    const onMouseEnter = () => setVisibility(true);
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (!mascotWrapRef.current) return;
 
-      currX += (targetX - currX) * 0.48;
-      currY += (targetY - currY) * 0.48;
+      currX += (targetX - currX) * 0.35;
+      currY += (targetY - currY) * 0.35;
 
-      // Position compact 40px mascot neatly below-right of the pinpoint dot
-      mascotWrapRef.current.style.transform = `translate3d(${currX + 9}px, ${currY + 9}px, 0)`;
+      mascotWrapRef.current.style.transform = `translate3d(${currX + 14}px, ${currY + 14}px, 0)`;
     };
 
     const start = () => {
       if (active) return;
       active = true;
       setEnabled(true);
-      document.body.classList.add('has-mascot-cursor');
       rafId = requestAnimationFrame(animate);
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -120,13 +120,11 @@ export const MascotCursor: React.FC = () => {
       active = false;
       cancelAnimationFrame(rafId);
       window.clearTimeout(clickTimerRef.current);
-      document.body.classList.remove('has-mascot-cursor');
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);
-      isVisible = false;
-      setVisible(false);
+      setVisibility(false);
       setEnabled(false);
     };
 
@@ -153,27 +151,10 @@ export const MascotCursor: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-[9999] transition-opacity duration-150 ${
+      className={`pointer-events-none fixed inset-0 z-40 transition-opacity duration-150 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Precision 6px hotspot dot at exact pointer coordinates */}
-      <div
-        ref={dotRef}
-        className={`pointer-events-none fixed left-0 top-0 h-[6px] w-[6px] rounded-full transition-colors duration-100 ${
-          cursorState === 'click'
-            ? 'bg-[#D946EF] scale-75'
-            : cursorState === 'hover'
-            ? 'bg-[#C084FC]'
-            : 'bg-[#D7E2EA]'
-        }`}
-        style={{
-          willChange: 'transform',
-          boxShadow: '0 0 0 1px rgba(12, 12, 12, 0.75)',
-        }}
-      />
-
-      {/* Compact 40px Mascot Companion */}
       <div
         ref={mascotWrapRef}
         className="pointer-events-none fixed left-0 top-0"
@@ -187,6 +168,8 @@ export const MascotCursor: React.FC = () => {
           <img
             src={idleImg}
             alt=""
+            width={40}
+            height={40}
             draggable={false}
             className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
               cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
@@ -195,6 +178,8 @@ export const MascotCursor: React.FC = () => {
           <img
             src={hoverImg}
             alt=""
+            width={40}
+            height={40}
             draggable={false}
             className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
               cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
@@ -203,6 +188,8 @@ export const MascotCursor: React.FC = () => {
           <img
             src={clickImg}
             alt=""
+            width={40}
+            height={40}
             draggable={false}
             className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
               cursorState === 'click' ? 'opacity-100' : 'opacity-0'

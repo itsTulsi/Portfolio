@@ -1,74 +1,123 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FadeIn } from './FadeIn';
-import { ContactButton } from './ContactButton';
+import { Magnet } from './Magnet';
 import { mountLivingPortrait } from '../lib/livingPortrait';
 
 interface HeroSectionProps {
   onContactClick: () => void;
 }
 
+type NavId = 'projects' | 'about' | 'experience' | 'services';
+
+const NAV_LINKS: { id: NavId; label: string; href: string }[] = [
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'services', label: 'Skills', href: '#services' },
+];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
+  const [activeNav, setActiveNav] = useState<NavId | null>(null);
+
   useEffect(() => {
-    return mountLivingPortrait();
+    const unmountPortrait = mountLivingPortrait();
+
+    const sections = NAV_LINKS.map((n) => document.getElementById(n.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+
+    if (sections.length === 0) return unmountPortrait;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveNav(visible[0].target.id as NavId);
+        }
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: [0, 0.1, 0.25] }
+    );
+
+    sections.forEach((sec) => io.observe(sec));
+
+    const handleScroll = () => {
+      if (window.scrollY < 160) setActiveNav(null);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      unmountPortrait();
+      io.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
+
   return (
     <section
-      className="h-screen flex flex-col justify-between relative"
-      style={{ overflowX: 'clip' }}
+      className="bg-night border-b border-line min-h-[100svh] flex flex-col justify-between relative overflow-x-clip"
     >
       {/* Top Navbar */}
-      <FadeIn delay={0} y={-20} className="relative z-20 px-6 md:px-10 pt-6 md:pt-8">
-        <nav className="flex items-center justify-between w-full">
+      <FadeIn
+        delay={0}
+        y={-12}
+        className="relative z-20 max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)] pt-5 md:pt-7"
+      >
+        <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-between gap-4">
           <a
-            href="#about"
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70"
+            href="#"
+            className="text-[1.0625rem] font-semibold text-fg inline-flex items-center min-h-[44px]"
           >
-            About
+            Tulsi
           </a>
-          <a
-            href="#services"
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70"
-          >
-            Skills
-          </a>
-          <a
-            href="#projects"
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70"
-          >
-            Projects
-          </a>
-          <button
-            type="button"
-            onClick={onContactClick}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70 cursor-pointer bg-transparent border-0"
-          >
-            Contact
-          </button>
+
+          <div className="flex flex-wrap items-center gap-4 sm:gap-7">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`text-[1.0625rem] font-medium inline-flex items-center min-h-[44px] transition-colors duration-150 ${
+                    isActive ? 'text-vermilion' : 'text-fg-2 hover:text-fg'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <button
+              type="button"
+              onClick={onContactClick}
+              className="text-[1.0625rem] font-medium text-fg-2 hover:text-fg inline-flex items-center min-h-[44px] transition-colors duration-150 cursor-pointer bg-transparent border-0"
+            >
+              Contact
+            </button>
+          </div>
         </nav>
       </FadeIn>
 
       {/* Massive Hero Heading */}
-      <div className="overflow-hidden w-full">
-        <FadeIn delay={0.15} y={40}>
-          <h1 className="hero-heading font-black uppercase tracking-tight leading-none whitespace-nowrap w-full text-center text-[13vw] sm:text-[14vw] md:text-[15vw] lg:text-[16vw] mt-6 sm:mt-4 md:-mt-5 select-none">
-            Hi, i&apos;m tulsi
+      <div className="max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)] pt-4 sm:pt-6 md:pt-2 overflow-hidden">
+        <FadeIn delay={0.1} y={12}>
+          <h1 className="text-fg text-center select-none md:whitespace-nowrap">
+            Hi, I&apos;m Tulsi
           </h1>
         </FadeIn>
       </div>
 
       {/* Centered Living Portrait */}
-      <div className="hero-portrait-wrap" id="magnetWrap">
-        <FadeIn delay={0.6} y={30}>
-          <div
-            className="hero-portrait-inner fade-in"
-            id="magnetInner"
-            style={{ '--fade-y': '30px' } as React.CSSProperties}
-            data-delay="600"
-          >
+      <div className="hero-portrait-wrap my-4 md:my-0" id="magnetWrap">
+        <FadeIn delay={0.2} y={12}>
+          <div className="hero-portrait-inner" id="magnetInner">
             <img
               id="faceFallback"
-              src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261031_040619_2f6f349e-a4a7-40db-8e9b-03b6acd8b99a.png&w=1024&q=92"
-              alt="Portrait"
+              src="/portrait/rest.webp"
+              width={1024}
+              height={1024}
+              alt="Interactive 3D portrait of Tulsi"
             />
             <canvas id="faceGl" aria-hidden="true" />
             <div id="faceProps" aria-hidden="true">
@@ -100,18 +149,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="relative z-20 flex justify-between items-end px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 mt-auto">
-        <FadeIn delay={0.35} y={20}>
-          <p
-            className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[240px] md:max-w-[290px]"
-            style={{ fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
-          >
-            cs sophomore &amp; builder crafting agentic ai, mcp tools, and web apps
+      <div className="relative z-20 max-w-page w-full mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-6 px-[clamp(20px,5vw,64px)] pb-7 sm:pb-9 md:pb-10 mt-auto">
+        <FadeIn delay={0.18} y={12} className="max-w-[340px]">
+          <p className="text-sand text-[0.9375rem] font-medium mb-2">
+            1st of 806 at the NitroStack × MCP Buildathon, with my team
+          </p>
+          <p className="text-fg text-[1.25rem] leading-[1.45]">
+            I build AI agents and the tools that keep them safe. Second-year CSE (Cloud) at SRMIST, Chennai.
           </p>
         </FadeIn>
 
-        <FadeIn delay={0.5} y={20}>
-          <ContactButton onClick={onContactClick} />
+        <FadeIn delay={0.24} y={12} className="flex flex-wrap items-center gap-3">
+          <a href="#projects" className="btn btn-main text-base">
+            See projects
+          </a>
+          <Magnet padding={48} magnetStrength={6} maxMove={6}>
+            <button
+              type="button"
+              onClick={onContactClick}
+              className="contact-btn btn btn-line text-base cursor-pointer"
+            >
+              Contact me
+            </button>
+          </Magnet>
         </FadeIn>
       </div>
     </section>

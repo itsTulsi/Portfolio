@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ArrowDown } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, Copy, Check } from 'lucide-react';
 
 interface SayHelloSectionProps {
   onContactClick: () => void;
@@ -26,134 +26,148 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
   const prefersReducedMotion = useReducedMotion();
   const visible = Boolean(prefersReducedMotion || isInView);
 
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [liveStatus, setLiveStatus] = useState('');
+  const emailAddress = 'singhtulsi1919@gmail.com';
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopiedEmail(true);
+      setLiveStatus('Email copied to clipboard: singhtulsi1919@gmail.com');
+      window.setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      setLiveStatus('Copy unavailable. Email: singhtulsi1919@gmail.com');
+    }
+  };
+
   return (
-    <div
-      id="contact"
-      ref={containerRef}
-      className="bg-[#0C0C0C] relative z-10 px-5 sm:px-8 md:px-10 pt-4 pb-10"
-    >
-      <div className="max-w-5xl mx-auto">
-        {/* Say hello CTA block */}
-        <section
-          aria-labelledby="say-hello-heading"
-          className="border-t border-[#1F1F1F] pt-20 sm:pt-24 pb-20 sm:pb-24 flex flex-col items-start gap-7 sm:gap-8"
+    <div id="contact" ref={containerRef} className="bg-plum relative z-10">
+      {/* Say hello CTA block */}
+      <section
+        aria-labelledby="say-hello-heading"
+        className="max-w-page mx-auto px-[clamp(20px,5vw,64px)] py-[clamp(72px,9vw,128px)] flex flex-col items-start gap-6 sm:gap-8"
+      >
+        <p className="text-[0.9375rem] font-medium text-fg-2">
+          Say hello
+        </p>
+
+        <h2
+          id="say-hello-heading"
+          className="text-fg max-w-[580px]"
         >
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-            className="text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#7C7C7C] font-medium"
-          >
-            Say hello
-          </motion.p>
-
-          <h2
-            id="say-hello-heading"
-            className="font-extrabold tracking-tight leading-[1.08] text-[#F0F0F0] max-w-[580px]"
-            style={{ fontSize: 'clamp(2.1rem, 5vw, 3.35rem)' }}
-          >
-            {HEADING_WORDS.map((word, index) => (
-              <span
-                key={`${word}-${index}`}
-                className="inline-block overflow-hidden align-top mr-[0.28em]"
+          {HEADING_WORDS.map((word, index) => (
+            <span
+              key={`${word}-${index}`}
+              className="inline-block overflow-hidden align-top mr-[0.26em]"
+            >
+              <motion.span
+                className="inline-block"
+                initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+                animate={visible ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
+                transition={{
+                  duration: 0.35,
+                  delay: prefersReducedMotion ? 0 : index * 0.025,
+                  ease: 'easeOut',
+                }}
               >
-                <motion.span
-                  className="inline-block"
-                  initial={prefersReducedMotion ? false : { y: '110%', opacity: 0 }}
-                  animate={visible ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: prefersReducedMotion ? 0 : index * 0.035,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </h2>
+                {word}
+              </motion.span>
+            </span>
+          ))}
+        </h2>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-            transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.12, ease: [0.25, 0.1, 0.25, 1] }}
-            className="max-w-[490px] text-[15px] sm:text-[17px] font-light leading-[1.65] text-[#8D8D8D]"
-          >
-            I&apos;m always open to interesting conversations — whether it&apos;s an internship,
-            hackathon collaboration, AI system, or full-stack problem worth solving together.
-          </motion.p>
+        <p className="max-w-[65ch] text-[1.25rem] leading-[1.55] text-fg-2">
+          I&apos;m always open to interesting conversations — whether it&apos;s an internship,
+          hackathon collaboration, AI system, or full-stack problem worth solving together.
+        </p>
 
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-            transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className="flex flex-col items-start gap-5"
+        <div className="flex flex-col items-start gap-5 pt-2">
+          <button
+            type="button"
+            onClick={onContactClick}
+            className="btn btn-main text-base cursor-pointer"
           >
+            Get in touch
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <a
+              href="/Tulsi_Resume.pdf"
+              download="Tulsi_Resume.pdf"
+              className="link inline-flex items-center gap-1.5 min-h-[44px] text-[0.9375rem] font-medium"
+            >
+              CV
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href="https://github.com/itsTulsi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link inline-flex items-center gap-1.5 min-h-[44px] text-[0.9375rem] font-medium"
+            >
+              GitHub
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href="https://linkedin.com/in/tulsi-19343b380"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link inline-flex items-center gap-1.5 min-h-[44px] text-[0.9375rem] font-medium"
+            >
+              LinkedIn
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+
             <button
               type="button"
-              onClick={onContactClick}
-              className="inline-flex items-center gap-2 rounded-full bg-[#F0F0F0] text-[#0C0C0C] border border-[#F0F0F0] hover:bg-transparent hover:text-[#F0F0F0] px-7 py-3.5 text-sm font-medium tracking-wide transition-colors duration-300 cursor-pointer"
+              onClick={handleCopyEmail}
+              className="link inline-flex items-center gap-1.5 min-h-[44px] text-[0.9375rem] font-medium cursor-pointer bg-transparent border-0"
             >
-              Get in touch
-              <ArrowUpRight className="h-4 w-4" />
+              {copiedEmail ? (
+                <>
+                  Email copied
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                </>
+              ) : (
+                <>
+                  Email
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
             </button>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="/Tulsi_Resume.pdf"
-                download="Tulsi_Resume.pdf"
-                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
-              >
-                Download CV
-                <ArrowDown className="h-3.5 w-3.5 opacity-80" />
-              </a>
+          <p aria-live="polite" className="text-[0.9375rem] text-fg-2 min-h-[22px]">
+            {liveStatus}
+          </p>
+        </div>
+      </section>
 
-              <a
-                href="https://github.com/itsTulsi"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
-              >
-                GitHub
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
-              </a>
-
-              <a
-                href="https://linkedin.com/in/tulsi-19343b380"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#242426] bg-[#121214] hover:bg-[#1E1E22] hover:border-[#3A3A40] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#D7E2EA] transition-colors duration-200"
-              >
-                LinkedIn
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
-              </a>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Minimal Footer matching reference layout */}
-        <footer className="border-t border-[#1F1F1F] pt-10 pb-8 flex flex-wrap items-center justify-between gap-6 text-xs sm:text-[13px] text-[#828282] tracking-wider">
+      {/* Footer in night */}
+      <footer className="bg-night border-t border-line px-[clamp(20px,5vw,64px)] py-10">
+        <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-6 text-[0.9375rem] text-fg-2">
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6">
-            <a href="#" className="hover:text-[#F0F0F0] transition-colors duration-200">
+            <a href="#" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
               Home
             </a>
-            <a href="#about" className="hover:text-[#F0F0F0] transition-colors duration-200">
-              About
-            </a>
-            <a href="#experience" className="hover:text-[#F0F0F0] transition-colors duration-200">
-              Experience
-            </a>
-            <a href="#services" className="hover:text-[#F0F0F0] transition-colors duration-200">
-              Skills
-            </a>
-            <a href="#projects" className="hover:text-[#F0F0F0] transition-colors duration-200">
+            <a href="#projects" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
               Projects
             </a>
-            <a
-              href="#certifications"
-              className="hover:text-[#F0F0F0] transition-colors duration-200"
-            >
-              Certifications
+            <a href="#certifications" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              Wins
+            </a>
+            <a href="#about" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              About
+            </a>
+            <a href="#experience" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              Experience
+            </a>
+            <a href="#services" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
+              Skills
             </a>
           </nav>
 
@@ -162,7 +176,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
               href="https://linkedin.com/in/tulsi-19343b380"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#F0F0F0] transition-colors duration-200"
+              className="link inline-flex items-center min-h-[44px]"
             >
               LinkedIn
             </a>
@@ -170,19 +184,19 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
               href="https://github.com/itsTulsi"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#F0F0F0] transition-colors duration-200"
+              className="link inline-flex items-center min-h-[44px]"
             >
               GitHub
             </a>
             <a
               href="mailto:singhtulsi1919@gmail.com"
-              className="hover:text-[#F0F0F0] transition-colors duration-200"
+              className="link inline-flex items-center min-h-[44px]"
             >
               Email
             </a>
           </div>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 };

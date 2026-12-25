@@ -9,8 +9,10 @@ import {
   QBitXArtifact,
 } from './AboutProjectArtifacts';
 
-const ABOUT_COPY =
-  "I'm a sophomore B.Tech Computer Science & Cloud Computing student at SRMIST, Chennai, focused on Agentic AI, MCP security systems, and full-stack development. From winning 1st place at the NitroStack MCP Buildathon to building and shipping web experiences with SRM Insider and dBug Labs, I enjoy taking ideas beyond prototypes and turning them into meaningful products. I'm particularly drawn to problems that challenge conventional thinking, whether it's designing intelligent systems, experimenting with emerging technologies, or creating applications that solve real-world problems. Beyond code, I enjoy hackathons, collaborating with curious minds, and taking on responsibilities that push me outside my comfort zone. I believe the best way to learn technology is to build with it, break things, and keep making them better.";
+const ABOUT_P1 =
+  'I like problems where the obvious answer is not quite right. That led me to agent security, where every permission looks reasonable until you see two of them together.';
+const ABOUT_P2 =
+  "I'm in my second year of B.Tech CSE (Cloud Computing) at SRMIST, with a 9.3 CGPA. I build web interfaces with SRM Insider and dBug Labs, and I learn fastest by shipping something, breaking it and fixing it.";
 
 export const AboutSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -39,64 +41,41 @@ export const AboutSection: React.FC = () => {
       id="about"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 md:px-10 py-20 overflow-hidden"
+      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-x-clip"
     >
-      {/* Top-Left: Aegis Holographic AI Security Network */}
-      <FadeIn
-        delay={0.1}
-        y={12}
-        duration={0.4}
-        className="absolute top-[4%] left-[1%] sm:left-[2%] md:left-[4%] w-[120px] sm:w-[160px] md:w-[210px]"
-      >
-        <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
-      </FadeIn>
+      <div className="max-w-page mx-auto grid grid-cols-1 min-[900px]:grid-cols-2 items-center gap-12 lg:gap-16">
+        {/* Left: Heading + Bio */}
+        <div className="flex flex-col items-start gap-6">
+          <FadeIn delay={0} y={12}>
+            <h2>About me</h2>
+          </FadeIn>
 
-      {/* Bottom-Left: EcoScan Holographic Globe & Map Routes */}
-      <FadeIn
-        delay={0.25}
-        y={12}
-        duration={0.4}
-        className="absolute bottom-[8%] left-[3%] sm:left-[6%] md:left-[10%] w-[100px] sm:w-[140px] md:w-[180px]"
-      >
-        <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
-      </FadeIn>
+          <AnimatedText
+            text={ABOUT_P1}
+            className="text-[1.25rem] leading-[1.55] max-w-[65ch] text-left"
+          />
 
-      {/* Top-Right: Recallify Floating Digital Memory Vault */}
-      <FadeIn
-        delay={0.15}
-        y={12}
-        duration={0.4}
-        className="absolute top-[4%] right-[1%] sm:right-[2%] md:right-[4%] w-[120px] sm:w-[160px] md:w-[210px]"
-      >
-        <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
-      </FadeIn>
+          <AnimatedText
+            text={ABOUT_P2}
+            className="text-[1.25rem] leading-[1.55] max-w-[65ch] text-left"
+          />
+        </div>
 
-      {/* Bottom-Right: QBitX Quantum Orbital Rings & Waveform */}
-      <FadeIn
-        delay={0.3}
-        y={12}
-        duration={0.4}
-        className="absolute bottom-[8%] right-[3%] sm:right-[6%] md:right-[10%] w-[130px] sm:w-[170px] md:w-[220px]"
-      >
-        <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
-      </FadeIn>
-
-      {/* Center Content */}
-      <div className="relative z-10 flex flex-col items-center gap-10 sm:gap-14 md:gap-16">
-        <FadeIn delay={0} y={40}>
-          <h2
-            className="hero-heading font-black uppercase leading-none tracking-tight text-center"
-            style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
-          >
-            About me
-          </h2>
-        </FadeIn>
-
-        <AnimatedText
-          text={ABOUT_COPY}
-          className="text-[#D7E2EA] font-medium text-center leading-relaxed max-w-[600px]"
-          style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.18rem)' }}
-        />
+        {/* Right: 2x2 Project Artworks Grid */}
+        <div className="grid grid-cols-2 gap-4 sm:gap-5">
+          <FadeIn delay={0.05} y={12}>
+            <AegisArtifact mouseX={mouseX} mouseY={mouseY} />
+          </FadeIn>
+          <FadeIn delay={0.1} y={12}>
+            <RecallifyArtifact mouseX={mouseX} mouseY={mouseY} />
+          </FadeIn>
+          <FadeIn delay={0.15} y={12}>
+            <EcoScanArtifact mouseX={mouseX} mouseY={mouseY} />
+          </FadeIn>
+          <FadeIn delay={0.2} y={12}>
+            <QBitXArtifact mouseX={mouseX} mouseY={mouseY} />
+          </FadeIn>
+        </div>
       </div>
     </section>
   );

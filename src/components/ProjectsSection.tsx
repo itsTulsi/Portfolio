@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { X, ArrowUpRight } from 'lucide-react';
+import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
+import { LiveProjectButton } from './LiveProjectButton';
 import { useDialogA11y } from '../lib/useDialogA11y';
 import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
 import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
@@ -25,118 +26,112 @@ import setlitOverviewImg from '../assets/projects/setlit-overview.png';
 import setlitFriendsImg from '../assets/projects/setlit-friends.png';
 import setlitBudgetsImg from '../assets/projects/setlit-budgets.png';
 
+interface ProjectFrame {
+  src: string;
+  label: string;
+  alt: string;
+}
+
 interface ProjectItem {
+  id: string;
   number: string;
   name: string;
-  categoryLabel: string;
-  metaLine1: string;
-  metaLine2: string;
-  badge: string;
-  tint: string;
+  role: string;
   summary: string;
   highlights: string[];
   stack: string[];
-  col1Top: string;
-  col1Bottom: string;
-  col2Tall: string;
-  extraImage?: string;
+  pinned: boolean;
+  isWinner?: boolean;
   repoUrl?: string;
   liveUrl?: string;
+  frames: ProjectFrame[];
 }
 
 const PROJECTS: ProjectItem[] = [
   {
+    id: 'aegis',
     number: '01',
     name: 'Aegis',
-    categoryLabel: 'Team Project · MCP AI Security',
-    metaLine1: 'AI Agent Security · Aegis',
-    metaLine2: 'TypeScript, MCP · Team Project',
-    badge: 'MCP Security',
-    tint: '#1C1736',
+    role: 'Team project',
+    pinned: true,
+    isWinner: true,
     summary:
-      'Engineered an MCP security service with a TypeScript capability-graph engine that maps connected agent tools, surfaces risky permission combinations, and traces attack paths for explainable policy fixes.',
+      'AI agents collect permissions that are harmless alone and dangerous together. Aegis maps them as a graph, traces attack paths and suggests the fix.',
     highlights: [
       'Engineered an MCP security service with a TypeScript capability-graph engine that maps connected agent tools and surfaces risky permission combinations.',
       'Applied deterministic graph traversal to trace attack paths and generate explainable policy fixes that reduce excessive agent access.',
     ],
-    stack: ['TypeScript', 'MCP', 'Capability Graph', 'Deterministic Traversal', 'Policy Engine'],
-    col1Top: aegisTopologyImg,
-    col1Bottom: aegisThreatImg,
-    col2Tall: aegisAuditorImg,
-    extraImage: aegisAgentsImg,
-  },
-  {
-    number: '02',
-    name: 'EcoScan',
-    categoryLabel: 'Team Project · Civic AI Platform',
-    metaLine1: 'Civic Vision & Maps · EcoScan',
-    metaLine2: 'React, WebSockets, Groq Vision · Team Project',
-    badge: 'Civic AI',
-    tint: '#10242A',
-    summary:
-      'Built a real-time civic waste-management platform combining Leaflet mapping, live WebSocket updates, a five-language UI, gamified leaderboards, and two Groq Vision verification workflows.',
-    highlights: [
-      'Built a real-time civic platform combining Leaflet mapping, WebSocket updates, a gamified leaderboard, and a five-language interface.',
-      'Added two Groq Vision workflows to verify before-and-after cleanup photos and cross-check reports against Street View for suspicious GPS activity.',
+    stack: ['TypeScript', 'MCP', 'Capability graph', 'Deterministic traversal', 'Policy engine'],
+    frames: [
+      {
+        src: aegisAuditorImg,
+        label: 'Permission auditor and risk score',
+        alt: 'Aegis permission auditor dashboard showing risk score and tool warnings',
+      },
+      {
+        src: aegisTopologyImg,
+        label: 'Attack path through Gmail and Dropbox',
+        alt: 'Capability graph tracing read and send permissions across connected MCP tools',
+      },
+      {
+        src: aegisThreatImg,
+        label: 'Policy fix simulation for toxic permissions',
+        alt: 'Recommended fix simulation reducing agent exfiltration risk',
+      },
+      {
+        src: aegisAgentsImg,
+        label: 'Multi-agent workspace overview',
+        alt: 'Connected agent inventory with risk findings across integrations',
+      },
     ],
-    stack: ['Leaflet', 'WebSockets', 'Groq Vision', 'Multi-Language UI', 'Street View Verification'],
-    col1Top: ecoscanAnalyticsImg,
-    col1Bottom: ecoscanLeaderboardImg,
-    col2Tall: ecoscanMapImg,
   },
   {
-    number: '03',
+    id: 'recallify',
+    number: '02',
     name: 'Recallify',
-    categoryLabel: 'Solo · Offline-First AI',
-    metaLine1: 'Knowledge & Semantic Search · Recallify',
-    metaLine2: 'Next.js, Chrome MV3, Electron, pgvector · Solo',
-    badge: 'Offline-First',
-    tint: '#24182E',
+    role: 'Solo project',
+    pinned: true,
     summary:
-      'Built an offline-first knowledge capture platform spanning a Next.js web app, Chrome Manifest V3 extension, and Electron desktop client backed by IndexedDB sync and hybrid AI search.',
+      'Screenshots, formulas and errors get saved and never found again. Recallify captures them offline and makes them searchable by meaning.',
     highlights: [
-      'Built an offline-first knowledge capture platform spanning a Next.js web app, Chrome Manifest V3 extension, and Electron desktop client, with IndexedDB synchronization.',
-      'Developed a hybrid AI pipeline combining Gemini, local Ollama inference, and Tesseract OCR with PostgreSQL pgvector and full-text semantic search.',
+      'Built an offline-first knowledge capture platform spanning a Next.js web app, Chrome Manifest V3 extension and Electron desktop client with IndexedDB sync.',
+      'Developed a hybrid AI pipeline combining Gemini, local Ollama inference and Tesseract OCR with PostgreSQL pgvector and full-text semantic search.',
     ],
     stack: ['Next.js', 'Chrome MV3', 'Electron', 'IndexedDB', 'Gemini & Ollama', 'pgvector'],
-    col1Top: recallifyMemoriesImg,
-    col1Bottom: recallifyAskImg,
-    col2Tall: recallifyOverviewImg,
-    extraImage: recallifyExamImg,
-  },
-  {
-    number: '04',
-    name: 'SRM Redesign',
-    categoryLabel: 'Web & 3D Experience · Campus Redesign',
-    metaLine1: 'Gamified University Web & 3D Tour · SRM Redesign',
-    metaLine2: 'Interactive 3D Campus, XP Path Builder · Web App',
-    badge: '3D Web App',
-    tint: '#1C142B',
-    summary:
-      'Redesigned the SRMIST digital experience with a gamified "Level Up at SRM" hero, an interactive "Pick Your Path" student XP & quest builder, and a playable 3D campus tour with quests and a live minimap.',
-    highlights: [
-      'Designed an editorial "Level Up at SRM" landing experience featuring 3D floating achievement cards, multilingual toggles, and a Play 3D mode.',
-      'Built an interactive "Pick Your Path" onboarding flow tracking Build, Think, Connect, and Grow XP stats alongside campus quests.',
-      'Created a playable 3D SRM campus explorer with character movement, NPC dialogue, quests, tour mode, and a live minimap.',
+    frames: [
+      {
+        src: recallifyOverviewImg,
+        label: 'Visual study note and formula breakdown',
+        alt: 'Recallify workspace explaining an inclined plane physics diagram',
+      },
+      {
+        src: recallifyMemoriesImg,
+        label: 'Captured memories and offline sync queue',
+        alt: 'Recallify searchable memory library across screenshots and highlights',
+      },
+      {
+        src: recallifyAskImg,
+        label: 'Semantic query across captured context',
+        alt: 'Ask Memories natural language search interface',
+      },
+      {
+        src: recallifyExamImg,
+        label: 'Spaced revision and exam mode cards',
+        alt: 'Recallify active recall card review screen',
+      },
     ],
-    stack: ['3D Campus Tour', 'Gamified UI', 'Interactive Onboarding', 'Minimap & Quests', 'Web Design'],
-    col1Top: srmCampusImg,
-    col1Bottom: srmPathImg,
-    col2Tall: srmHeroImg,
   },
   {
-    number: '05',
+    id: 'setl-it',
+    number: '03',
     name: 'Setl-it',
-    categoryLabel: 'Solo · Full-Stack Shared Expense Manager',
-    metaLine1: 'Split fair. Settle fast. · Setl-it',
-    metaLine2: 'React 18, Spring Boot 3.4, PostgreSQL 17 · Docker',
-    badge: 'Full-Stack',
-    tint: '#0F2224',
+    role: 'Solo project',
+    pinned: true,
     summary:
-      'Setl-it (Split fair. Settle fast.) is a full-stack shared expense manager featuring group splitting (equal, exact, percentage), balance calculations, settlement suggestions, fairness simulation, friend discovery, budgets, CSV exports, and real-time updates.',
+      'Group expenses are awkward to split and slow to settle. Setl-it handles equal, exact and percentage splits and suggests settlements.',
     highlights: [
-      'Built with a React 18, TypeScript, Vite, TanStack Query v5, and Server-Sent Events (SSE) frontend supporting group splitting (equal, exact, percentage), fairness simulation, friend discovery, budgets, and CSV exports.',
-      'Backed by Java 21, Spring Boot 3.4.5, Spring Security, Spring Data JPA, Flyway migrations, and PostgreSQL 17 in Docker for real-time balance calculations and settlement suggestions.',
+      'Built with a React 18, TypeScript, Vite, TanStack Query v5 and Server-Sent Events (SSE) frontend supporting group splitting, fairness simulation, friend discovery, budgets and CSV exports.',
+      'Backed by Java 21, Spring Boot 3.4.5, Spring Security, Spring Data JPA, Flyway migrations and PostgreSQL 17 in Docker for live balance calculations.',
     ],
     stack: [
       'React 18',
@@ -150,197 +145,254 @@ const PROJECTS: ProjectItem[] = [
       'Flyway',
       'Docker',
     ],
-    col1Top: setlitFriendsImg,
-    col1Bottom: setlitBudgetsImg,
-    col2Tall: setlitOverviewImg,
+    frames: [
+      {
+        src: setlitOverviewImg,
+        label: 'Group spend overview and settlement snapshot',
+        alt: 'Setl-it workspace showing balances and settlement status',
+      },
+      {
+        src: setlitFriendsImg,
+        label: 'Friend discovery and QR invite profile',
+        alt: 'Setl-it friends view with opaque profile QR code',
+      },
+      {
+        src: setlitBudgetsImg,
+        label: 'Budget limits and spending insights',
+        alt: 'Setl-it budget tracking and monthly insights dashboard',
+      },
+    ],
   },
   {
+    id: 'ecoscan',
+    number: '04',
+    name: 'EcoScan',
+    role: 'Team project',
+    pinned: false,
+    summary:
+      'Reported waste is hard to verify and easy to fake. EcoScan maps reports live and checks before-and-after photos with vision models.',
+    highlights: [
+      'Built a real-time civic platform combining Leaflet mapping, WebSocket updates, a gamified leaderboard and a five-language interface.',
+      'Added two Groq Vision workflows to verify before-and-after cleanup photos and cross-check reports against Street View for suspicious GPS activity.',
+    ],
+    stack: ['Leaflet', 'WebSockets', 'Groq Vision', 'Multi-language UI', 'Street View check'],
+    frames: [
+      {
+        src: ecoscanMapImg,
+        label: 'Live Leaflet map of civic waste reports',
+        alt: 'EcoScan interactive map displaying severity markers across regions',
+      },
+      {
+        src: ecoscanAnalyticsImg,
+        label: 'Groq Vision cleanup verification and metrics',
+        alt: 'EcoScan analytics and vision verification screen',
+      },
+      {
+        src: ecoscanLeaderboardImg,
+        label: 'Volunteer cleanup leaderboard',
+        alt: 'EcoScan community rankings and volunteer impact points',
+      },
+    ],
+  },
+  {
+    id: 'srm-redesign',
+    number: '05',
+    name: 'SRM Redesign',
+    role: '[ADD ROLE]',
+    pinned: false,
+    summary:
+      'The university site is hard to explore for new students. This version adds a path builder and a playable 3D campus tour.',
+    highlights: [
+      'Designed an editorial landing page with achievement cards, multilingual controls and an entry point into a playable 3D mode.',
+      'Built an interactive Pick Your Path onboarding flow tracking Build, Think, Connect and Grow progression alongside campus quests.',
+      'Created a playable 3D SRM campus explorer with character movement, NPC dialogue and a live minimap.',
+    ],
+    stack: ['3D campus tour', 'Path builder', 'Minimap & quests', 'TypeScript'],
+    frames: [
+      {
+        src: srmHeroImg,
+        label: 'Level Up at SRM editorial hero',
+        alt: 'SRM Redesign hero interface',
+      },
+      {
+        src: srmCampusImg,
+        label: 'Playable 3D campus tour with minimap',
+        alt: 'Third-person 3D SRM campus explorer showing character and minimap',
+      },
+      {
+        src: srmPathImg,
+        label: 'Pick Your Path onboarding builder',
+        alt: 'Interactive student path builder interface',
+      },
+    ],
+  },
+  {
+    id: 'qbitx',
     number: '06',
     name: 'QBitX',
-    categoryLabel: 'Quantum Noise Analysis Platform',
-    metaLine1: 'Signal Visualization · QBitX',
-    metaLine2: 'Interactive Platform · Quantum Tooling',
-    badge: 'Exploration',
-    tint: '#191C2B',
+    role: '[ADD ROLE]',
+    pinned: false,
     summary:
-      'Built an interactive platform for visualizing quantum signals, injecting real-time decoherence noise, and comparing passive RLC analog filtering against an LSTM neural predictor alongside ESP32-S3 hardware-in-the-loop telemetry.',
+      'Quantum noise is hard to picture. QBitX lets you add noise to a signal and compare an RLC filter with an LSTM predictor.',
     highlights: [
       'Built an interactive platform for visualizing quantum signals and exploring noise simulation and decoherence-mitigation workflows.',
-      'Added real-time noise-injection controls, ESP32-S3 hardware-in-the-loop schematic inspection, and side-by-side RLC Filter vs. LSTM Neural Predictor signal comparison.',
+      'Added real-time noise-injection controls, ESP32-S3 hardware-in-the-loop schematic inspection and RLC filter vs. LSTM predictor comparison.',
     ],
-    stack: ['Signal Visualization', 'Noise Simulation', 'Decoherence Mitigation', 'LSTM Neural Predictor', 'ESP32-S3'],
-    col1Top: qbitxDecoherenceImg,
-    col1Bottom: qbitxComparisonImg,
-    col2Tall: qbitxSignalImg,
-    extraImage: qbitxHardwareImg,
+    stack: ['Signal visualization', 'Noise simulation', 'LSTM predictor', 'ESP32-S3'],
+    frames: [
+      {
+        src: qbitxSignalImg,
+        label: 'Interactive quantum state waveform',
+        alt: 'QBitX waveform visualization for quantum state signal',
+      },
+      {
+        src: qbitxDecoherenceImg,
+        label: 'Real-time decoherence noise injection',
+        alt: 'QBitX noise level control dial and noisy signal trace',
+      },
+      {
+        src: qbitxComparisonImg,
+        label: 'RLC filter vs. LSTM neural predictor trace',
+        alt: 'Side-by-side comparison between RLC filter and neural predictor',
+      },
+      {
+        src: qbitxHardwareImg,
+        label: 'ESP32-S3 hardware-in-the-loop schematic',
+        alt: 'ESP32-S3 hardware diagram for QBitX telemetry',
+      },
+    ],
   },
 ];
 
 interface PinnedShowcaseProps {
   project: ProjectItem;
+  pinned?: boolean;
   onSelect: (project: ProjectItem) => void;
 }
 
-const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) => {
+const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
+  project,
+  pinned = true,
+  onSelect,
+}) => {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
   });
 
-  // Translates the horizontal showcase track across the pinned viewport as you scroll down
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', project.extraImage ? '-55%' : '-46%']);
+  const targetShift = project.frames.length > 3 ? '-46%' : '-36%';
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ['0%', prefersReducedMotion || !pinned ? '0%' : targetShift]
+  );
 
   return (
-    <div ref={runwayRef} className="relative md:h-[210vh]">
-      <div className="md:sticky md:top-16 md:h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden py-8 md:py-6">
-        <div className="max-w-6xl w-full mx-auto px-5 sm:px-8 md:px-10">
-          {/* Editorial Header (matches layorsalami.com pinned-media-header) */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 mb-6">
-            <div className="max-w-[760px]">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-xs font-medium tracking-widest text-[#BBCCD7]/75">
-                  {project.number}
-                </span>
-                <span className="h-[1px] w-6 bg-[#2F333B]" />
-                <span className="text-xs uppercase tracking-[0.16em] text-[#D7E2EA]/50">
-                  {project.categoryLabel}
-                </span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-[0.06em] text-[#D7E2EA] mb-2">
+    <article
+      id={`project-${project.id}`}
+      ref={runwayRef}
+      className={pinned ? 'relative md:h-[150vh]' : 'relative py-12 border-t border-line'}
+    >
+      <div
+        className={
+          pinned
+            ? 'md:sticky md:top-0 md:h-screen flex flex-col justify-center overflow-hidden py-10'
+            : 'flex flex-col justify-center'
+        }
+      >
+        <div className="max-w-page w-full mx-auto px-[clamp(20px,5vw,64px)]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+            <div className="max-w-[70ch]">
+              <p className="text-[0.9375rem] font-medium text-fg-3 mb-2">
+                {project.number} · {project.role}
+              </p>
+              <h3
+                className="font-bold text-fg leading-[1.08] tracking-[-0.02em] mb-3"
+                style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
+              >
                 {project.name}
               </h3>
-              <p className="text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed line-clamp-3">
+              <p className="text-[1.0625rem] text-fg-2 leading-[1.6] max-w-[65ch]">
                 {project.summary}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onSelect(project)}
-              className="shrink-0 self-start rounded-full bg-[#D7E2EA] text-[#0C0C0C] hover:bg-white transition-colors duration-200 px-7 py-3 text-xs sm:text-sm font-medium tracking-wide cursor-pointer"
-            >
-              View project
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              {project.repoUrl && <LiveProjectButton label="Code" href={project.repoUrl} />}
+              {project.liveUrl && <LiveProjectButton label="Live site" href={project.liveUrl} />}
+              <button
+                type="button"
+                onClick={() => onSelect(project)}
+                className="btn btn-line text-[0.9375rem] cursor-pointer"
+              >
+                View project
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Horizontal Media Track */}
-        <div className="w-full overflow-x-auto md:overflow-visible px-5 sm:px-8 md:px-10">
+        <div className="w-full overflow-x-auto md:overflow-hidden px-[clamp(20px,5vw,64px)]">
           <motion.div
-            style={{ x }}
-            className="flex gap-4 w-max md:pl-[max(0px,calc((100vw-72rem)/2))]"
+            style={pinned ? { x } : undefined}
+            className="flex gap-4 w-max md:pl-[max(0px,calc((100vw-1200px)/2))]"
           >
-            {/* Frame 1: Primary tinted device frame */}
-            <div
-              onClick={() => onSelect(project)}
-              className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[82vw] sm:w-[560px] md:w-[680px] shrink-0 rounded-2xl border border-[#242424] p-4 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
-              style={{ backgroundColor: project.tint }}
-            >
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/60">
-                <span>{project.name} — Overview</span>
-                <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px]">
-                  {project.badge}
-                </span>
-              </div>
-              <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-white/15 bg-[#0C0C0C]">
-                <img
-                  src={project.col2Tall}
-                  alt={`${project.name} main preview`}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                />
-              </div>
-            </div>
+            {project.frames.map((frame, frameIdx) => {
+              const isAegisPrimary = Boolean(project.isWinner && frameIdx === 0);
+              return (
+                <button
+                  key={frame.label}
+                  type="button"
+                  onClick={() => onSelect(project)}
+                  className={`text-left relative h-[280px] sm:h-[340px] md:h-[380px] w-[84vw] sm:w-[500px] md:w-[580px] shrink-0 rounded-xl border border-line p-4 sm:p-5 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge ${
+                    isAegisPrimary ? 'bg-plum' : 'bg-raised'
+                  }`}
+                >
+                  <span className={`text-[0.9375rem] font-medium ${isAegisPrimary ? 'text-fg' : 'text-fg-2'}`}>
+                    {frame.label}
+                  </span>
 
-            {/* Frame 2: Architecture / Visual 2 */}
-            <div
-              onClick={() => onSelect(project)}
-              className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[76vw] sm:w-[480px] md:w-[560px] shrink-0 rounded-2xl border border-[#242424] bg-[#141414] p-4 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
-            >
-              <div className="text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
-                System Flow &amp; Interface
-              </div>
-              <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-white/10">
-                <img
-                  src={project.col1Top}
-                  alt={`${project.name} flow preview`}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                />
-              </div>
-            </div>
+                  <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-line bg-surface">
+                    <img
+                      src={frame.src}
+                      alt={frame.alt}
+                      width={580}
+                      height={320}
+                      loading="lazy"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                </button>
+              );
+            })}
 
-            {/* Frame 3: Key Engineering Highlights + Visual 3 */}
-            <div
+            {/* Highlights & Stack Card */}
+            <button
+              type="button"
               onClick={() => onSelect(project)}
-              className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[76vw] sm:w-[440px] md:w-[500px] shrink-0 rounded-2xl border border-[#242424] bg-[#121212] p-5 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
+              className="text-left h-[280px] sm:h-[340px] md:h-[380px] w-[78vw] sm:w-[340px] shrink-0 rounded-xl border border-line bg-raised p-5 sm:p-6 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge"
             >
-              <div className="h-[54%] rounded-xl overflow-hidden border border-white/10">
-                <img
-                  src={project.col1Bottom}
-                  alt={`${project.name} detail preview`}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                />
-              </div>
-              <div className="pt-3 flex flex-col gap-2">
-                <p className="text-xs sm:text-sm font-light text-[#D7E2EA]/80 leading-relaxed line-clamp-3">
-                  {project.highlights[1] ?? project.highlights[0]}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
+              <div>
+                <p className="text-[0.9375rem] font-medium text-fg-3 mb-3">Stack</p>
+                <div className="flex flex-wrap gap-2">
                   {project.stack.slice(0, 4).map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-[#282828] bg-[#181818] px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[#BBCCD7]"
-                    >
+                    <span key={tech} className="tag">
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {project.extraImage && (
-              <div
-                onClick={() => onSelect(project)}
-                className="relative h-[300px] sm:h-[360px] md:h-[420px] w-[76vw] sm:w-[480px] md:w-[560px] shrink-0 rounded-2xl border border-[#242424] bg-[#141414] p-4 sm:p-6 flex flex-col justify-between cursor-pointer group transition-colors hover:border-[#BBCCD7]/40"
-              >
-                <div className="text-[11px] uppercase tracking-[0.16em] text-[#D7E2EA]/55">
-                  Deep-Dive View
-                </div>
-                <div className="flex-1 mt-3 rounded-xl overflow-hidden border border-white/10">
-                  <img
-                    src={project.extraImage}
-                    alt={`${project.name} workspace preview`}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* End Card (matches layorsalami.com pinned-media-end) */}
-            <button
-              type="button"
-              onClick={() => onSelect(project)}
-              className="h-[300px] sm:h-[360px] md:h-[420px] w-[260px] sm:w-[300px] shrink-0 rounded-2xl border border-[#262626] hover:border-[#BBCCD7] bg-[#111111] hover:bg-[#161616] p-6 flex flex-col justify-end items-start gap-2 text-left transition-colors cursor-pointer"
-            >
-              <span className="text-xs uppercase tracking-widest text-[#D7E2EA]/45">
-                {project.number} · Case Details
-              </span>
-              <span className="text-xl font-bold uppercase tracking-[0.06em] text-[#D7E2EA]">
-                {project.name}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-[#BBCCD7] mt-1">
-                View project
-                <ArrowUpRight className="h-3.5 w-3.5" />
+              <span className="link text-[0.9375rem] font-medium">
+                Open case details
               </span>
             </button>
           </motion.div>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -350,38 +402,36 @@ export const ProjectsSection: React.FC = () => {
   useDialogA11y(Boolean(selectedProject), () => setSelectedProject(null), dialogRef);
 
   return (
-    <section id="projects" className="bg-[#0C0C0C] relative z-10 pb-12 sm:pb-16">
-      {/* Section Title */}
-      <div className="px-5 sm:px-8 md:px-10 pt-14 sm:pt-20 pb-8">
-        <FadeIn delay={0} y={40}>
-          <h2
-            className="hero-heading font-black uppercase text-center leading-none tracking-tight mb-6"
-            style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
-          >
-            Projects
-          </h2>
+    <section
+      id="projects"
+      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)]"
+    >
+      <div className="max-w-page mx-auto px-[clamp(20px,5vw,64px)] mb-8 sm:mb-12">
+        <FadeIn delay={0} y={12}>
+          <h2>Projects</h2>
         </FadeIn>
       </div>
 
-      {/* Pinned Horizontal Case Study Showcases (01 through 06) */}
-      <div className="space-y-8 md:space-y-0">
+      <div>
         {PROJECTS.map((project) => (
           <PinnedShowcase
-            key={project.number}
+            key={project.id}
             project={project}
+            pinned={project.pinned}
             onSelect={setSelectedProject}
           />
         ))}
       </div>
 
-      {/* Project Detail Lightbox */}
+      {/* Project Detail Dialog */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-night/85 p-4 sm:p-6"
             onClick={() => setSelectedProject(null)}
           >
             <motion.div
@@ -390,99 +440,77 @@ export const ProjectsSection: React.FC = () => {
               aria-modal="true"
               aria-labelledby="project-dialog-title"
               tabIndex={-1}
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 16 }}
-              className="relative w-full max-w-4xl rounded-[32px] border border-[#D7E2EA]/25 bg-[#0C0C0C] p-6 sm:p-8 text-[#D7E2EA] max-h-[90vh] overflow-y-auto"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="relative w-full max-w-4xl rounded-xl border border-line bg-raised p-6 sm:p-8 text-fg max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project preview"
-                className="absolute right-6 top-6 rounded-full border border-[#D7E2EA]/25 p-2 hover:bg-[#D7E2EA]/10 transition-colors"
+                className="absolute right-5 top-5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-edge text-fg hover:border-fg hover:bg-surface transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <p className="text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1">
-                {selectedProject.number} — {selectedProject.categoryLabel}
+              <p className="text-[0.9375rem] font-medium text-fg-3 mb-1 pr-12">
+                {selectedProject.number} · {selectedProject.role}
               </p>
-              <h3 id="project-dialog-title" className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mb-3">
+              <h3 id="project-dialog-title" className="text-3xl sm:text-4xl font-bold text-fg mb-4 pr-12">
                 {selectedProject.name}
               </h3>
 
-              <div className="flex flex-wrap gap-1.5 mb-5">
+              <div className="flex flex-wrap gap-2 mb-6">
                 {selectedProject.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-full border border-[#2C2C2C] bg-[#141414] px-3 py-1 text-[11px] uppercase tracking-wider text-[#BBCCD7]"
-                  >
+                  <span key={tech} className="tag">
                     {tech}
                   </span>
                 ))}
               </div>
 
-              <ul className="space-y-2 mb-6 text-sm font-light text-[#D7E2EA]/80 leading-relaxed list-disc pl-5">
+              <ul className="space-y-2.5 mb-6 text-base text-fg-2 leading-[1.6] max-w-[70ch] list-disc pl-5">
                 {selectedProject.highlights.map((bullet, idx) => (
                   <li key={idx}>{bullet}</li>
                 ))}
               </ul>
 
-              <div
-                className={`grid grid-cols-1 gap-4 mb-6 ${
-                  selectedProject.extraImage ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-                }`}
-              >
-                <img
-                  src={selectedProject.col2Tall}
-                  alt={`${selectedProject.name} 1`}
-                  className="w-full h-44 object-cover rounded-2xl border border-white/10"
-                />
-                <img
-                  src={selectedProject.col1Top}
-                  alt={`${selectedProject.name} 2`}
-                  className="w-full h-44 object-cover rounded-2xl border border-white/10"
-                />
-                <img
-                  src={selectedProject.col1Bottom}
-                  alt={`${selectedProject.name} 3`}
-                  className="w-full h-44 object-cover rounded-2xl border border-white/10"
-                />
-                {selectedProject.extraImage && (
-                  <img
-                    src={selectedProject.extraImage}
-                    alt={`${selectedProject.name} 4`}
-                    className="w-full h-44 object-cover rounded-2xl border border-white/10"
-                  />
-                )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                {selectedProject.frames.map((frame) => (
+                  <figure
+                    key={frame.label}
+                    className="rounded-xl border border-line bg-surface p-3"
+                  >
+                    <img
+                      src={frame.src}
+                      alt={frame.alt}
+                      width={420}
+                      height={220}
+                      loading="lazy"
+                      className="w-full h-48 object-contain rounded-lg"
+                    />
+                    <figcaption className="mt-2 text-[0.9375rem] text-fg-2">
+                      {frame.label}
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
 
-              {(selectedProject.repoUrl || selectedProject.liveUrl) && (
-                <div className="flex flex-wrap justify-end gap-4">
+              {(selectedProject.repoUrl || selectedProject.liveUrl) ? (
+                <div className="flex flex-wrap justify-end gap-5">
                   {selectedProject.repoUrl && (
-                    <a
-                      href={selectedProject.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link inline-flex items-center gap-1.5 min-h-[44px]"
-                    >
-                      Code
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
+                    <LiveProjectButton label="Code" href={selectedProject.repoUrl} />
                   )}
                   {selectedProject.liveUrl && (
-                    <a
-                      href={selectedProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link inline-flex items-center gap-1.5 min-h-[44px]"
-                    >
-                      Live site
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
+                    <LiveProjectButton label="Live site" href={selectedProject.liveUrl} />
                   )}
                 </div>
+              ) : (
+                <p className="text-[0.9375rem] text-fg-3">
+                  [ADD REPO AND LIVE LINKS]
+                </p>
               )}
             </motion.div>
           </motion.div>
