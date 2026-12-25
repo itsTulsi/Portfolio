@@ -34,7 +34,7 @@
   margin-left: auto;
   margin-right: auto;
   z-index: 10;
-  width: 260px;
+  width: 200px;
   touch-action: pan-y;
 }
 @media (min-width: 640px) {

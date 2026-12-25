@@ -88,7 +88,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       <FadeIn
         delay={0}
         y={-12}
-        className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pt-5 md:pt-7"
+        className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pt-3 sm:pt-5 md:pt-7"
       >
         <nav aria-label="Primary navigation" className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4">
           <a
@@ -126,7 +126,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </FadeIn>
 
       {/* Massive Hero Heading */}
-      <div className="w-full px-[clamp(20px,5vw,64px)] pt-4 sm:pt-6 md:pt-2 overflow-hidden">
+      <div className="w-full px-[clamp(20px,5vw,64px)] pt-2 sm:pt-6 md:pt-2 overflow-hidden">
         <div className="max-w-page mx-auto">
           <FadeIn delay={0.1} y={12}>
             <h1 className="text-fg text-center select-none md:whitespace-nowrap">
@@ -137,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </div>
 
       {/* Centered Living Portrait */}
-      <div className="hero-portrait-wrap my-4 md:my-0" id="magnetWrap">
+      <div className="hero-portrait-wrap my-2 md:my-0" id="magnetWrap">
         <FadeIn delay={0.2} y={12}>
           <div className="hero-portrait-inner" id="magnetInner">
             <img
@@ -187,7 +187,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('portrait-react'))}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 btn btn-line text-sm"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:items-center focus:min-h-[44px] focus:rounded-md focus:border focus:border-edge focus:bg-night focus:px-4 focus:text-sm focus:font-semibold focus:text-fg"
         >
           Make the portrait react
         </button>
@@ -195,7 +195,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
 
       {/* Bottom Bar */}
       <div className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pb-20 mt-auto">
-        <div className="max-w-page mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+        <div className="max-w-page mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-4 md:gap-6">
           <FadeIn delay={0.18} y={12} className="max-w-[340px] lg:max-w-[240px]">
             <p className="text-sand text-[0.9375rem] font-medium mb-2">
               1st of 806 at the NitroStack × MCP Buildathon, with my team
