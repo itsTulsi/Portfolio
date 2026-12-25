@@ -192,12 +192,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               >
                 <p className="text-base font-semibold text-fg">
                   {submitState === 'sent'
-                    ? 'Message sent.'
+                    ? "Got it. I'll write back soon."
                     : 'Your email app should now be open.'}
                 </p>
                 <p className="text-sm text-fg-2">
                   {submitState === 'sent'
-                    ? 'Thanks for reaching out. I will reply as soon as I can.'
+                    ? 'Thanks for reaching out.'
                     : `If nothing opened, email ${contactEmail} directly or copy the address above.`}
                 </p>
                 <button

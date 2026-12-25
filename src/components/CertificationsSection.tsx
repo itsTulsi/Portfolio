@@ -23,7 +23,7 @@ const WINS: WinItem[] = [
     issuer: 'NitroStack × MCP Buildathon',
     context: 'Selected from 806 participants',
     description:
-      'Won 1st place out of 806 participants with my team by engineering Aegis, a capability-graph MCP security server that detects risky tool permission combinations.',
+      'Won 1st place out of 806 participants with my team by building Aegis, a capability-graph MCP security server that detects risky tool permission combinations.',
     tags: ['Agentic AI', 'MCP', 'Hackathon'],
     iconType: 'trophy',
   },
@@ -249,13 +249,16 @@ export const CertificationsSection: React.FC = () => {
       className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
     >
       <div className="max-w-page mx-auto">
-        <FadeIn delay={0} y={12}>
-          <div className="flex flex-wrap items-baseline justify-between gap-4 mb-10 sm:mb-12">
+        <FadeIn delay={0} y={12} className="mb-10 sm:mb-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2>Wins</h2>
             <p className="text-[0.9375rem] font-medium text-fg-3">
               {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </p>
           </div>
+          <p className="text-[1.25rem] text-fg-2 mt-3 max-w-[65ch]">
+            Hackathons, mostly. Little sleep, good teams.
+          </p>
         </FadeIn>
 
         {/* Desktop Animated 3-Card Deck */}

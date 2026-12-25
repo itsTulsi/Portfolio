@@ -68,8 +68,11 @@ export const ServicesSection: React.FC = () => {
       className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
     >
       <div className="max-w-page mx-auto">
-        <FadeIn delay={0} y={12}>
-          <h2 className="mb-10 sm:mb-14">Skills</h2>
+        <FadeIn delay={0} y={12} className="mb-10 sm:mb-14">
+          <h2>Skills</h2>
+          <p className="text-[1.25rem] text-fg-2 mt-3 max-w-[65ch]">
+            Only what I&apos;ve used in something real.
+          </p>
         </FadeIn>
 
         <div className="border-t border-line">

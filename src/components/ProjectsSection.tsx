@@ -57,7 +57,7 @@ const PROJECTS: ProjectItem[] = [
     summary:
       'AI agents collect permissions that are harmless alone and dangerous together. Aegis maps them as a graph, traces attack paths and suggests the fix.',
     highlights: [
-      'Engineered an MCP security service with a TypeScript capability-graph engine that maps connected agent tools and surfaces risky permission combinations.',
+      'Built an MCP security service with a TypeScript capability-graph engine that maps connected agent tools and surfaces risky permission combinations.',
       'Applied deterministic graph traversal to trace attack paths and generate explainable policy fixes that reduce excessive agent access.',
     ],
     stack: ['TypeScript', 'MCP', 'Capability graph', 'Deterministic traversal', 'Policy engine'],
@@ -382,6 +382,9 @@ export const ProjectsSection: React.FC = () => {
         <div className="max-w-page mx-auto">
           <FadeIn delay={0} y={12}>
             <h2>Projects</h2>
+            <p className="text-[1.25rem] text-fg-2 mt-3 max-w-[65ch]">
+              Things I built. Two of them you can play with right here.
+            </p>
           </FadeIn>
         </div>
       </div>

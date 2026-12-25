@@ -79,8 +79,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
         </h2>
 
         <p className="max-w-[65ch] text-[1.25rem] leading-[1.55] text-fg-2">
-          I&apos;m always open to interesting conversations — whether it&apos;s an internship,
-          hackathon collaboration, AI system, or full-stack problem worth solving together.
+          Internship, hackathon team or half an idea, I&apos;d like to hear it. A two-line email is enough.
         </p>
 
         <div className="flex flex-col items-start gap-5 pt-2">
