@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } fr
 import { X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { LiveProjectButton } from './LiveProjectButton';
+import { ProjectPoster } from './ProjectPoster';
 import { useDialogA11y } from '../lib/useDialogA11y';
 import aegisAuditorImg from '../assets/projects/aegis-auditor.jpg';
 import aegisTopologyImg from '../assets/projects/aegis-topology.jpg';
@@ -251,7 +252,7 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
     offset: ['start start', 'end end'],
   });
 
-  const targetShift = project.frames.length > 3 ? '-46%' : '-36%';
+  const targetShift = project.frames.length >= 4 ? '-52%' : '-44%';
   const x = useTransform(
     scrollYProgress,
     [0, 1],
@@ -310,18 +311,18 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
             style={pinned ? { x } : undefined}
             className="flex gap-4 w-max px-[max(clamp(20px,5vw,64px),calc((100vw-1200px)/2))]"
           >
-            {project.frames.map((frame, frameIdx) => {
-              const isAegisPrimary = Boolean(project.isWinner && frameIdx === 0);
+            {/* Designed Poster as Frame 1 */}
+            <ProjectPoster projectId={project.id} />
+
+            {project.frames.map((frame) => {
               return (
                 <button
                   key={frame.label}
                   type="button"
                   onClick={() => onSelect(project)}
-                  className={`text-left relative h-[280px] sm:h-[340px] md:h-[380px] w-[84vw] sm:w-[500px] md:w-[580px] shrink-0 rounded-xl border border-line p-4 sm:p-5 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge ${
-                    isAegisPrimary ? 'bg-plum' : 'bg-raised'
-                  }`}
+                  className="text-left relative h-[280px] sm:h-[340px] md:h-[380px] w-[84vw] sm:w-[500px] md:w-[580px] shrink-0 rounded-xl border border-line bg-raised p-4 sm:p-5 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge"
                 >
-                  <span className={`text-[0.9375rem] font-medium ${isAegisPrimary ? 'text-fg' : 'text-fg-2'}`}>
+                  <span className="text-[0.9375rem] font-medium text-fg-2">
                     {frame.label}
                   </span>
 
