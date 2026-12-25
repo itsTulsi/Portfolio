@@ -30,6 +30,11 @@ const GAZE_PRIORITY = [
   'ssw',
   'sse',
   'ese',
+  'stars',
+  'hearts',
+  'grin',
+  'winkl',
+  'tongue',
 ];
 
 const imageCache = new Map<string, HTMLImageElement>();
@@ -700,6 +705,7 @@ export function mountLivingPortrait(): () => void {
     const now = performance.now(),
       [u, v] = toUv(e.clientX, e.clientY);
     if (!solid(u, v)) return;
+    portraitTouched = true;
     wake(now);
     endAct();
     pressed = true;
@@ -733,12 +739,14 @@ export function mountLivingPortrait(): () => void {
         }
         poke(downU, downV, 0, 0.5, 0.06);
       }
+      window.dispatchEvent(new CustomEvent('portrait-interact', { detail: { type: 'tap', zone: z } }));
       return;
     }
     pulls.push(now);
     const n = pulls.length;
     moodFace = n >= 8 ? 'cry' : n >= 5 ? 'angry' : L > 0.22 ? 'dizzy' : L > 0.1 ? 'scrunch' : 'deadpan';
     moodUntil = now + (n >= 5 ? 2600 : 700 + L * 2800);
+    window.dispatchEvent(new CustomEvent('portrait-interact', { detail: { type: 'pull', zone: z } }));
   }
 
   const onPointerLeave = () => {
@@ -763,8 +771,15 @@ export function mountLivingPortrait(): () => void {
   window.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  let portraitTouched = false;
+  let introCheekyDone = false;
+  let reactIdx = 0;
+  let triggerExpressionsLoad: (() => void) | null = null;
+  const REACT_CYCLE = ['sneeze', 'cheeky', 'wow'];
+
   const contactBtns = Array.from(document.querySelectorAll('.contact-btn'));
   const onContactEnter = () => {
+    triggerExpressionsLoad?.();
     moodFace = 'hearts';
     moodUntil = performance.now() + 1e7;
   };
@@ -775,7 +790,36 @@ export function mountLivingPortrait(): () => void {
   contactBtns.forEach((b) => {
     b.addEventListener('pointerenter', onContactEnter);
     b.addEventListener('pointerleave', onContactLeave);
+    b.addEventListener('focus', onContactEnter);
+    b.addEventListener('blur', onContactLeave);
   });
+
+  const projectBtns = Array.from(document.querySelectorAll('.see-projects-btn'));
+  const onProjectsEnter = () => {
+    triggerExpressionsLoad?.();
+    moodFace = 'stars';
+    moodUntil = performance.now() + 1e7;
+  };
+  const onProjectsLeave = () => {
+    if (moodFace === 'stars') moodFace = null;
+  };
+  projectBtns.forEach((b) => {
+    b.addEventListener('pointerenter', onProjectsEnter);
+    b.addEventListener('pointerleave', onProjectsLeave);
+    b.addEventListener('focus', onProjectsEnter);
+    b.addEventListener('blur', onProjectsLeave);
+  });
+
+  const onPortraitReact = () => {
+    const now = performance.now();
+    portraitTouched = true;
+    triggerExpressionsLoad?.();
+    if (!awake) wake(now);
+    const nextAct = REACT_CYCLE[reactIdx % REACT_CYCLE.length];
+    reactIdx++;
+    startAct(nextAct, now);
+  };
+  window.addEventListener('portrait-react', onPortraitReact);
 
   let visible = true;
   const io = new IntersectionObserver(
@@ -813,6 +857,12 @@ export function mountLivingPortrait(): () => void {
 
     if (act) {
       if (now - actT > act[actI][2]) advance(now);
+    } else if (!reduced && !pressed && !portraitTouched && !introCheekyDone && tStart && now - tStart > 6000) {
+      introCheekyDone = true;
+      triggerExpressionsLoad?.();
+      if (!awake) wake(now);
+      startAct('cheeky', now);
+      lastInput = now;
     } else if (!reduced && !pressed && tStart && now - Math.max(lastInput, tStart) > nextIdle) {
       if (!rotation.length) rotation = [...ROTATION];
       startAct(rotation.shift()!, now);
@@ -980,6 +1030,7 @@ export function mountLivingPortrait(): () => void {
       const remaining = FACE_KEYS.filter((n) => n !== 'rest' && !GAZE_PRIORITY.includes(n));
       void loadList(remaining);
     };
+    triggerExpressionsLoad = loadExpressions;
 
     wrap.addEventListener('pointermove', loadExpressions, { once: true, passive: true });
     wrap.addEventListener('pointerdown', loadExpressions, { once: true, passive: true });
@@ -1000,9 +1051,18 @@ export function mountLivingPortrait(): () => void {
     window.removeEventListener('pointercancel', release);
     window.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('portrait-react', onPortraitReact);
     contactBtns.forEach((b) => {
       b.removeEventListener('pointerenter', onContactEnter);
       b.removeEventListener('pointerleave', onContactLeave);
+      b.removeEventListener('focus', onContactEnter);
+      b.removeEventListener('blur', onContactLeave);
+    });
+    projectBtns.forEach((b) => {
+      b.removeEventListener('pointerenter', onProjectsEnter);
+      b.removeEventListener('pointerleave', onProjectsLeave);
+      b.removeEventListener('focus', onProjectsEnter);
+      b.removeEventListener('blur', onProjectsLeave);
     });
   };
 }

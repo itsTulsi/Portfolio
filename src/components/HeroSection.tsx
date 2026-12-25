@@ -16,11 +16,36 @@ const NAV_LINKS: { id: NavId; label: string; href: string }[] = [
   { id: 'experience', label: 'Experience', href: '#experience' },
 ];
 
+type HintStage = 'nose' | 'hair' | 'pull' | 'done';
+
+const HINT_COPY: Record<HintStage, string> = {
+  nose: 'Go on, tap my nose.',
+  hair: 'Now try the hair.',
+  pull: 'You can pull it too.',
+  done: '',
+};
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
   const [activeNav, setActiveNav] = useState<NavId | null>(null);
+  const [hintStage, setHintStage] = useState<HintStage>('nose');
 
   useEffect(() => {
     const unmountPortrait = mountLivingPortrait();
+
+    const onPortraitInteract = (e: Event) => {
+      const detail = (e as CustomEvent<{ type?: string; zone?: string }>).detail;
+      if (!detail) return;
+      setHintStage((prev) => {
+        if (prev === 'done') return 'done';
+        if (detail.type === 'pull') return 'done';
+        if (detail.type === 'tap' && detail.zone === 'nose' && prev === 'nose') return 'hair';
+        if (detail.type === 'tap' && detail.zone === 'hair' && (prev === 'nose' || prev === 'hair')) {
+          return 'pull';
+        }
+        return prev;
+      });
+    };
+    window.addEventListener('portrait-interact', onPortraitInteract);
 
     const sections = NAV_LINKS.map((n) => document.getElementById(n.id)).filter(
       (el): el is HTMLElement => Boolean(el)
@@ -49,6 +74,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
 
     return () => {
       unmountPortrait();
+      window.removeEventListener('portrait-interact', onPortraitInteract);
       io.disconnect();
       window.removeEventListener('scroll', handleScroll);
     };
@@ -148,6 +174,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             </div>
           </div>
         </FadeIn>
+
+        <p
+          aria-live="polite"
+          className={`text-center text-[0.9375rem] text-fg-2 mt-2 transition-opacity duration-300 ${
+            hintStage === 'done' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          {HINT_COPY[hintStage]}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('portrait-react'))}
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 btn btn-line text-sm"
+        >
+          Make the portrait react
+        </button>
       </div>
 
       {/* Bottom Bar */}
@@ -163,7 +206,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
           </FadeIn>
 
           <FadeIn delay={0.24} y={12} className="flex flex-wrap items-center gap-3">
-            <a href="#projects" className="btn btn-main text-base">
+            <a href="#projects" className="see-projects-btn btn btn-main text-base">
               See projects
             </a>
             <Magnet padding={48} magnetStrength={6} maxMove={6}>
