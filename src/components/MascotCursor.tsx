@@ -42,6 +42,8 @@ export const MascotCursor: React.FC = () => {
   const [flipBubbleLeft, setFlipBubbleLeft] = useState(false);
 
   const mascotWrapRef = useRef<HTMLDivElement>(null);
+  const mascotTiltRef = useRef<HTMLDivElement>(null);
+  const pointerDotRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<CursorState>('idle');
   const visibleRef = useRef(false);
   const clickTimerRef = useRef<number>(0);
@@ -71,20 +73,26 @@ export const MascotCursor: React.FC = () => {
 
   useEffect(() => {
     if (!capable || hiddenByUser) {
+      document.documentElement.classList.remove('mascot-cursor-active');
       setVisible(false);
       setBubbleText(null);
       return;
     }
 
+    document.documentElement.classList.add('mascot-cursor-active');
     let rafId = 0;
     let targetX = -200;
     let targetY = -200;
     let currX = targetX;
     let currY = targetY;
+    let dotX = targetX;
+    let dotY = targetY;
+    let smoothTilt = 0;
 
     const setVisibility = (next: boolean) => {
       if (visibleRef.current === next) return;
       visibleRef.current = next;
+      document.documentElement.classList.toggle('mascot-cursor-active', next);
       setVisible(next);
     };
 
@@ -133,6 +141,8 @@ export const MascotCursor: React.FC = () => {
       if (!visibleRef.current) {
         currX = targetX;
         currY = targetY;
+        dotX = targetX;
+        dotY = targetY;
       }
       setVisibility(true);
       maybeSpeak(e.target);
@@ -162,12 +172,25 @@ export const MascotCursor: React.FC = () => {
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      if (!mascotWrapRef.current) return;
 
-      currX += (targetX - currX) * 0.35;
-      currY += (targetY - currY) * 0.35;
+      dotX += (targetX - dotX) * 0.82;
+      dotY += (targetY - dotY) * 0.82;
+      if (pointerDotRef.current) {
+        pointerDotRef.current.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
+      }
 
-      mascotWrapRef.current.style.transform = `translate3d(${currX + 16}px, ${currY + 16}px, 0)`;
+      const vx = targetX - currX;
+      currX += vx * 0.3;
+      currY += (targetY - currY) * 0.3;
+      const targetTilt = Math.max(-14, Math.min(14, vx * 0.38));
+      smoothTilt += (targetTilt - smoothTilt) * 0.25;
+
+      if (mascotWrapRef.current) {
+        mascotWrapRef.current.style.transform = `translate3d(${currX + 18}px, ${currY + 18}px, 0)`;
+      }
+      if (mascotTiltRef.current) {
+        mascotTiltRef.current.style.transform = `rotate(${smoothTilt.toFixed(2)}deg)`;
+      }
     };
 
     rafId = requestAnimationFrame(animate);
@@ -184,6 +207,7 @@ export const MascotCursor: React.FC = () => {
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);
+      document.documentElement.classList.remove('mascot-cursor-active');
       visibleRef.current = false;
     };
   }, [capable, hiddenByUser]);
@@ -207,16 +231,48 @@ export const MascotCursor: React.FC = () => {
             visible ? 'opacity-100' : 'opacity-0'
           }`}
         >
+          {/* Theme-matched coloured circle pointer replacing the default arrow */}
+          <div
+            ref={pointerDotRef}
+            className="pointer-events-none fixed left-0 top-0 flex items-center justify-center"
+            style={{ willChange: 'transform' }}
+          >
+            <span
+              className={`rounded-full border-2 transition-all duration-150 flex items-center justify-center ${
+                cursorState === 'click'
+                  ? 'h-8 w-8 border-vermilion bg-vermilion/25 scale-75'
+                  : cursorState === 'hover'
+                  ? 'h-8 w-8 border-vermilion bg-vermilion/15 scale-110'
+                  : 'h-5 w-5 border-vermilion/70 bg-vermilion/10 scale-100'
+              }`}
+            >
+              <span
+                className={`block rounded-full bg-vermilion transition-transform duration-150 ${
+                  cursorState === 'click'
+                    ? 'h-2.5 w-2.5 scale-125'
+                    : cursorState === 'hover'
+                    ? 'h-2 w-2 scale-90'
+                    : 'h-2.5 w-2.5 scale-100'
+                }`}
+              />
+            </span>
+          </div>
+
           <div
             ref={mascotWrapRef}
             className="pointer-events-none fixed left-0 top-0"
             style={{ willChange: 'transform' }}
           >
-            <div
-              className={`relative h-[40px] mascot-float ${
-                cursorState === 'click' ? 'mascot-click-pop' : ''
-              }`}
-            >
+            <div ref={mascotTiltRef} style={{ willChange: 'transform' }}>
+              <div
+                className={`relative h-[40px] ${
+                  cursorState === 'click'
+                    ? 'mascot-click-pop'
+                    : cursorState === 'hover'
+                    ? 'mascot-hover-bounce'
+                    : 'mascot-float'
+                }`}
+              >
               <img
                 src={idleImg}
                 alt=""
@@ -257,6 +313,7 @@ export const MascotCursor: React.FC = () => {
                   {bubbleText}
                 </div>
               )}
+              </div>
             </div>
           </div>
         </div>

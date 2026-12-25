@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { FadeIn } from './FadeIn';
@@ -292,18 +292,34 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
   onSelect,
 }) => {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxShift, setMaxShift] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
   });
 
-  const targetShift = project.frames.length >= 4 ? '-52%' : '-44%';
-  const x = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ['0%', prefersReducedMotion || !pinned ? '0%' : targetShift]
-  );
+  useEffect(() => {
+    const updateShift = () => {
+      if (!viewportRef.current || !trackRef.current) return;
+      const overflow = trackRef.current.scrollWidth - viewportRef.current.clientWidth;
+      setMaxShift(Math.max(0, overflow));
+    };
+    updateShift();
+    const ro = new ResizeObserver(updateShift);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', updateShift, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateShift);
+    };
+  }, [project.frames.length, project.stack.length]);
+
+  const targetX = prefersReducedMotion || !pinned ? 0 : -maxShift;
+  const x = useTransform(scrollYProgress, [0, 0.9, 1], [0, targetX, targetX]);
 
   return (
     <article
@@ -352,8 +368,9 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
         </div>
 
         {/* Horizontal Media Track */}
-        <div className="w-full overflow-x-auto md:overflow-hidden">
+        <div ref={viewportRef} className="w-full overflow-x-auto md:overflow-hidden">
           <motion.div
+            ref={trackRef}
             style={pinned ? { x } : undefined}
             className="flex gap-4 w-max px-[max(clamp(20px,5vw,64px),calc((100vw-1200px)/2))]"
           >
@@ -390,12 +407,12 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({
             <button
               type="button"
               onClick={() => onSelect(project)}
-              className="text-left h-[280px] sm:h-[340px] md:h-[380px] w-[78vw] sm:w-[340px] shrink-0 rounded-xl border border-line bg-raised p-5 sm:p-6 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge"
+              className="text-left h-[280px] sm:h-[340px] md:h-[380px] w-[78vw] sm:w-[360px] shrink-0 rounded-xl border border-line bg-raised p-5 sm:p-6 flex flex-col justify-between cursor-pointer transition-colors hover:border-edge"
             >
-              <div>
+              <div className="w-full min-w-0">
                 <p className="text-[0.9375rem] font-medium text-fg-3 mb-3">Stack</p>
                 <div className="flex flex-wrap gap-2">
-                  {project.stack.slice(0, 4).map((tech) => (
+                  {project.stack.slice(0, 6).map((tech) => (
                     <span key={tech} className="tag">
                       {tech}
                     </span>

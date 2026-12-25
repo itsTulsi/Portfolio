@@ -148,34 +148,70 @@
   animation-play-state: paused;
 }
 
+html.mascot-cursor-active,
+html.mascot-cursor-active body,
+html.mascot-cursor-active a,
+html.mascot-cursor-active button,
+html.mascot-cursor-active [role="button"],
+html.mascot-cursor-active label {
+  cursor: none !important;
+}
+
+html.mascot-cursor-active input,
+html.mascot-cursor-active textarea,
+html.mascot-cursor-active select,
+html.mascot-cursor-active [contenteditable="true"] {
+  cursor: text !important;
+}
+
 @keyframes mascot-bob {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(-2deg);
   }
   50% {
-    transform: translateY(-2.5px);
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-4deg) scale(1.04);
+  }
+  25% {
+    transform: translateY(-5px) rotate(6deg) scale(1.08);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-5deg) scale(1.06);
+  }
+  75% {
+    transform: translateY(-5px) rotate(5deg) scale(1.08);
   }
 }
 
 @keyframes mascot-pop {
   0% {
-    transform: scale(0.92);
+    transform: scale(1.14, 0.86) translateY(2px);
   }
-  55% {
-    transform: scale(1.04);
+  45% {
+    transform: scale(0.94, 1.09) translateY(-6px) rotate(-4deg);
   }
   100% {
-    transform: scale(1);
+    transform: scale(1, 1) translateY(0px) rotate(0deg);
   }
 }
 
 .mascot-float {
-  animation: mascot-bob 2.8s ease-in-out infinite;
+  animation: mascot-bob 2.4s ease-in-out infinite;
+}
+
+.mascot-hover-bounce {
+  animation: mascot-wave 0.9s ease-in-out infinite;
 }
 
 .mascot-click-pop {
-  animation: mascot-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mascot-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 
