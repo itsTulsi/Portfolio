@@ -194,7 +194,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pb-7 sm:pb-9 md:pb-10 mt-auto">
+      <div className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pb-20 mt-auto">
         <div className="max-w-page mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-6">
           <FadeIn delay={0.18} y={12} className="max-w-[340px] lg:max-w-[240px]">
             <p className="text-sand text-[0.9375rem] font-medium mb-2">

@@ -149,7 +149,7 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
       </section>
 
       {/* Footer in night */}
-      <footer className="bg-night border-t border-line px-[clamp(20px,5vw,64px)] py-10">
+      <footer className="bg-night border-t border-line px-[clamp(20px,5vw,64px)] pt-10 pb-20">
         <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-6 text-[0.9375rem] text-fg-2">
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6">
             <a href="#" className="hover:text-fg inline-flex items-center min-h-[44px] transition-colors">
