@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Check, Copy, ArrowUpRight, MapPin } from 'lucide-react';
 import { useDialogA11y } from '../lib/useDialogA11y';
@@ -9,18 +9,53 @@ interface ContactModalProps {
 }
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'mailto-opened' | 'error';
+type PortraitMood = 'rest' | 'down' | 'grin' | 'hearts';
+
+const CONTACT_PORTRAIT_MOODS: PortraitMood[] = ['rest', 'down', 'grin', 'hearts'];
 
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [message, setMessage] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [errorText, setErrorText] = useState('');
+  const typingTimerRef = useRef<number>(0);
 
   const contactEmail = 'singhtulsi1919@gmail.com';
-  useDialogA11y(isOpen, onClose, panelRef);
+  useDialogA11y(isOpen, onClose, panelRef, nameInputRef);
+
+  // Load only the four contact moods, and only once the form opens
+  useEffect(() => {
+    if (!isOpen) return;
+    CONTACT_PORTRAIT_MOODS.forEach((mood) => {
+      const img = new Image();
+      img.src = `/portrait/${mood}.webp`;
+    });
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => window.clearTimeout(typingTimerRef.current);
+  }, []);
+
+  const allFilled = Boolean(name.trim() && emailInput.trim() && message.trim());
+  const portraitMood: PortraitMood =
+    submitState === 'sent'
+      ? 'hearts'
+      : allFilled
+        ? 'grin'
+        : isTyping
+          ? 'down'
+          : 'rest';
+
+  const noteTyping = () => {
+    setIsTyping(true);
+    window.clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = window.setTimeout(() => setIsTyping(false), 1200);
+  };
 
   const handleCopy = async () => {
     try {
@@ -85,6 +120,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   const handleClose = () => {
     setSubmitState('idle');
     setErrorText('');
+    setIsTyping(false);
     onClose();
   };
 
@@ -121,9 +157,22 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               <X className="h-4 w-4" />
             </button>
 
-            <h2 id="contact-dialog-title" className="text-2xl sm:text-3xl font-bold text-fg mb-2 pr-12">
-              Get in touch
-            </h2>
+            <div className="flex items-center gap-4 mb-3 pr-12">
+              <div className="w-[72px] h-[72px] rounded-full border border-line bg-surface overflow-hidden shrink-0">
+                <img
+                  src={`/portrait/${portraitMood}.webp`}
+                  alt=""
+                  width={72}
+                  height={72}
+                  aria-hidden="true"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <h2 id="contact-dialog-title" className="text-2xl sm:text-3xl font-bold text-fg">
+                Get in touch
+              </h2>
+            </div>
+
             <p className="text-base text-fg-2 mb-6 max-w-[65ch]">
               Second-year CSE (Cloud Computing) at SRMIST. Open to internships, hackathons and AI or full-stack work.
             </p>
@@ -215,11 +264,15 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                     Name
                   </label>
                   <input
+                    ref={nameInputRef}
                     id="contact-name"
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      noteTyping();
+                    }}
                     placeholder="Your name"
                     className="w-full min-h-[44px] rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none"
                   />
@@ -234,7 +287,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                     type="email"
                     required
                     value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value);
+                      noteTyping();
+                    }}
                     placeholder="you@example.com"
                     className="w-full min-h-[44px] rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none"
                   />
@@ -249,7 +305,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                     rows={3}
                     required
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      noteTyping();
+                    }}
                     placeholder="Tell me about the project, role, or idea"
                     className="w-full rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none resize-none"
                   />

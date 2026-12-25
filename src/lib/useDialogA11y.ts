@@ -9,7 +9,8 @@ const FOCUSABLE_SELECTOR =
 export function useDialogA11y(
   isOpen: boolean,
   onClose: () => void,
-  panelRef: React.RefObject<HTMLElement>
+  panelRef: React.RefObject<HTMLElement>,
+  initialFocusRef?: React.RefObject<HTMLElement>
 ) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -22,6 +23,11 @@ export function useDialogA11y(
     document.body.style.overflow = 'hidden';
 
     const raf = window.requestAnimationFrame(() => {
+      const preferred = initialFocusRef?.current;
+      if (preferred) {
+        preferred.focus();
+        return;
+      }
       const panel = panelRef.current;
       if (!panel) return;
       const focusables = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
@@ -73,5 +79,5 @@ export function useDialogA11y(
         previouslyFocused.focus();
       }
     };
-  }, [isOpen, panelRef]);
+  }, [isOpen, panelRef, initialFocusRef]);
 }
