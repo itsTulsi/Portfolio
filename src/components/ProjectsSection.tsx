@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight } from 'lucide-react';
 import { FadeIn } from './FadeIn';
+import { useDialogA11y } from '../lib/useDialogA11y';
 import srmHeroImg from '../assets/projects/srm-redesign-hero.jpg';
 import srmCampusImg from '../assets/projects/srm-redesign-3d-campus.jpg';
 import srmPathImg from '../assets/projects/srm-redesign-path.jpg';
@@ -39,6 +40,8 @@ interface ProjectItem {
   col1Bottom: string;
   col2Tall: string;
   extraImage?: string;
+  repoUrl?: string;
+  liveUrl?: string;
 }
 
 const PROJECTS: ProjectItem[] = [
@@ -343,6 +346,8 @@ const PinnedShowcase: React.FC<PinnedShowcaseProps> = ({ project, onSelect }) =>
 
 export const ProjectsSection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(Boolean(selectedProject), () => setSelectedProject(null), dialogRef);
 
   return (
     <section id="projects" className="bg-[#0C0C0C] relative z-10 pb-12 sm:pb-16">
@@ -380,6 +385,11 @@ export const ProjectsSection: React.FC = () => {
             onClick={() => setSelectedProject(null)}
           >
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-dialog-title"
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
@@ -398,7 +408,7 @@ export const ProjectsSection: React.FC = () => {
               <p className="text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1">
                 {selectedProject.number} — {selectedProject.categoryLabel}
               </p>
-              <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mb-3">
+              <h3 id="project-dialog-title" className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mb-3">
                 {selectedProject.name}
               </h3>
 
@@ -448,17 +458,32 @@ export const ProjectsSection: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex justify-end">
-                <a
-                  href="https://github.com/itsTulsi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#D7E2EA] text-[#0C0C0C] hover:bg-white px-6 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-wider transition-colors"
-                >
-                  View GitHub Profile
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </div>
+              {(selectedProject.repoUrl || selectedProject.liveUrl) && (
+                <div className="flex flex-wrap justify-end gap-4">
+                  {selectedProject.repoUrl && (
+                    <a
+                      href={selectedProject.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link inline-flex items-center gap-1.5 min-h-[44px]"
+                    >
+                      Code
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  )}
+                  {selectedProject.liveUrl && (
+                    <a
+                      href={selectedProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link inline-flex items-center gap-1.5 min-h-[44px]"
+                    >
+                      Live site
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  )}
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

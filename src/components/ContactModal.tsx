@@ -1,35 +1,91 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Phone, Check, Copy, ArrowUpRight, MapPin } from 'lucide-react';
+import { X, Mail, Check, Copy, ArrowUpRight, MapPin } from 'lucide-react';
+import { useDialogA11y } from '../lib/useDialogA11y';
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+type SubmitState = 'idle' | 'sending' | 'sent' | 'mailto-opened' | 'error';
+
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
+  const panelRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const email = 'singhtulsi1919@gmail.com';
-  const phone = '+91 9334943611';
+  const [name, setName] = useState('');
+  const [emailInput, setEmailInput] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitState, setSubmitState] = useState<SubmitState>('idle');
+  const [errorText, setErrorText] = useState('');
+
+  const contactEmail = 'singhtulsi1919@gmail.com';
+  useDialogA11y(isOpen, onClose, panelRef);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(email);
+      await navigator.clipboard.writeText(contactEmail);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard API unavailable in non-secure context
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      onClose();
-    }, 1500);
+    setErrorText('');
+    const endpoint = import.meta.env.VITE_FORM_ENDPOINT as string | undefined;
+
+    if (endpoint && endpoint.trim()) {
+      setSubmitState('sending');
+      try {
+        const response = await fetch(endpoint.trim(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: emailInput.trim(),
+            message: message.trim(),
+          }),
+        });
+
+        if (response.ok) {
+          setSubmitState('sent');
+          setName('');
+          setEmailInput('');
+          setMessage('');
+        } else {
+          setSubmitState('error');
+          setErrorText('Could not send right now. Please try email directly.');
+        }
+      } catch {
+        setSubmitState('error');
+        setErrorText('Network error while sending. Please try email directly.');
+      }
+      return;
+    }
+
+    const subject = `Portfolio inquiry from ${name.trim() || 'visitor'}`;
+    const body = `From: ${name.trim()} (${emailInput.trim()})\n\n${message.trim()}`;
+    const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    try {
+      window.location.href = mailtoHref;
+      setSubmitState('mailto-opened');
+    } catch {
+      setSubmitState('error');
+      setErrorText('Could not open your email client. Copy the address above instead.');
+    }
+  };
+
+  const handleClose = () => {
+    setSubmitState('idle');
+    setErrorText('');
+    onClose();
   };
 
   return (
@@ -39,141 +95,178 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
-          onClick={onClose}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-night/85 p-4"
+          onClick={handleClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 20 }}
-            transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-            className="relative w-full max-w-lg rounded-[32px] border border-[#D7E2EA]/25 bg-[#0C0C0C] p-6 sm:p-8 text-[#D7E2EA]"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-dialog-title"
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="relative w-full max-w-lg rounded-xl border border-line bg-raised p-6 sm:p-8 text-fg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Close contact dialog"
-              className="absolute right-6 top-6 rounded-full border border-[#D7E2EA]/20 p-2 text-[#D7E2EA] transition-colors hover:bg-[#D7E2EA]/10"
+              className="absolute right-5 top-5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-edge text-fg hover:border-fg hover:bg-surface transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <h2 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mb-2">
-              Let&apos;s Talk
+            <h2 id="contact-dialog-title" className="text-2xl sm:text-3xl font-bold text-fg mb-2 pr-12">
+              Get in touch
             </h2>
-            <p className="text-sm sm:text-base font-light text-[#D7E2EA]/70 mb-5">
-              B.Tech CSE (Cloud Computing) at SRMIST · Open to internships, hackathons, and AI / full-stack collaborations.
+            <p className="text-base text-fg-2 mb-6 max-w-[65ch]">
+              Second-year CSE (Cloud Computing) at SRMIST. Open to internships, hackathons and AI or full-stack work.
             </p>
 
-            <div className="space-y-2.5 mb-5">
-              <div className="flex items-center justify-between rounded-2xl border border-[#D7E2EA]/15 bg-white/[0.03] px-4 py-3">
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Mail className="h-4 w-4 shrink-0 text-[#BBCCD7]" />
-                  <span className="text-sm sm:text-base font-medium tracking-wide truncate">
-                    {email}
+                  <Mail className="h-4 w-4 shrink-0 text-fg-3" />
+                  <span className="text-sm sm:text-base font-medium text-fg truncate">
+                    {contactEmail}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 shrink-0 rounded-full border border-[#D7E2EA]/25 px-3 py-1 text-xs uppercase tracking-wider hover:bg-[#D7E2EA]/10 transition-colors"
+                  className="inline-flex items-center gap-1.5 shrink-0 rounded-md border border-edge px-3 min-h-[44px] text-sm font-medium text-fg hover:border-fg hover:bg-raised transition-colors"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-4 w-4 text-vermilion" />
                       Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" />
                       Copy
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D7E2EA]/15 bg-white/[0.03] px-4 py-2.5 text-xs sm:text-sm text-[#D7E2EA]/80">
-                <span className="inline-flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5 text-[#BBCCD7]" />
-                  {phone}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[#D7E2EA]/60">
-                  <MapPin className="h-3.5 w-3.5" />
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4" />
                   Chennai, India
                 </span>
-              </div>
 
-              <div className="flex items-center gap-3 pt-1">
-                <a
-                  href="https://github.com/itsTulsi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D7E2EA]/25 px-4 py-1.5 text-xs uppercase tracking-wider hover:bg-[#D7E2EA]/10 transition-colors"
-                >
-                  GitHub
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href="https://linkedin.com/in/tulsi-19343b380"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D7E2EA]/25 px-4 py-1.5 text-xs uppercase tracking-wider hover:bg-[#D7E2EA]/10 transition-colors"
-                >
-                  LinkedIn
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                <div className="flex items-center gap-4">
+                  <a
+                    href="https://github.com/itsTulsi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link inline-flex items-center gap-1 min-h-[44px]"
+                  >
+                    GitHub
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/tulsi-19343b380"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link inline-flex items-center gap-1 min-h-[44px]"
+                  >
+                    LinkedIn
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
               </div>
             </div>
 
-            {submitted ? (
-              <div className="rounded-2xl border border-[#D7E2EA]/20 bg-white/[0.04] p-6 text-center">
-                <p className="text-base font-medium uppercase tracking-wider text-white">
-                  Message Received
+            {submitState === 'sent' || submitState === 'mailto-opened' ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-xl border border-line bg-surface p-6 text-left space-y-3"
+              >
+                <p className="text-base font-semibold text-fg">
+                  {submitState === 'sent'
+                    ? 'Message sent.'
+                    : 'Your email app should now be open.'}
                 </p>
-                <p className="text-sm font-light text-[#D7E2EA]/70 mt-1">
-                  Thank you! Tulsi will get back to you shortly.
+                <p className="text-sm text-fg-2">
+                  {submitState === 'sent'
+                    ? 'Thanks for reaching out. I will reply as soon as I can.'
+                    : `If nothing opened, email ${contactEmail} directly or copy the address above.`}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setSubmitState('idle')}
+                  className="btn btn-line text-sm"
+                >
+                  Write another message
+                </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3.5">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
+                  <label htmlFor="contact-name" className="block text-sm font-medium text-fg mb-1.5">
+                    Name
+                  </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
-                    placeholder="YOUR NAME"
-                    className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-transparent px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full min-h-[44px] rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none"
                   />
                 </div>
+
                 <div>
+                  <label htmlFor="contact-email" className="block text-sm font-medium text-fg mb-1.5">
+                    Email
+                  </label>
                   <input
+                    id="contact-email"
                     type="email"
                     required
-                    placeholder="YOUR EMAIL"
-                    className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-transparent px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full min-h-[44px] rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none"
                   />
                 </div>
+
                 <div>
+                  <label htmlFor="contact-message" className="block text-sm font-medium text-fg mb-1.5">
+                    Message
+                  </label>
                   <textarea
+                    id="contact-message"
                     rows={3}
                     required
-                    placeholder="TELL ME ABOUT YOUR PROJECT"
-                    className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-transparent px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none resize-none"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tell me about the project, role, or idea"
+                    className="w-full rounded-md border border-edge bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-3 focus:border-vermilion focus:outline-none resize-none"
                   />
                 </div>
+
+                {submitState === 'error' && errorText && (
+                  <p role="alert" className="text-sm font-medium text-vermilion">
+                    {errorText}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-medium uppercase tracking-widest text-white transition-transform hover:scale-[1.01] active:scale-[0.99]"
-                  style={{
-                    background:
-                      'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
-                    boxShadow:
-                      '0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset',
-                    outline: '2px solid #FFFFFF',
-                    outlineOffset: '-3px',
-                  }}
+                  disabled={submitState === 'sending'}
+                  className="btn btn-main w-full text-base disabled:opacity-60"
                 >
-                  Send Inquiry
+                  {submitState === 'sending' ? 'Sending...' : 'Send message'}
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </form>

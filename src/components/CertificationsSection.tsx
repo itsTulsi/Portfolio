@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { FadeIn } from './FadeIn';
+import { useDialogA11y } from '../lib/useDialogA11y';
 
 interface CertificationItem {
   number: string;
@@ -109,6 +110,8 @@ const CardIcon: React.FC<{ type: CertificationItem['iconType']; active: boolean 
 export const CertificationsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(Boolean(selectedCert), () => setSelectedCert(null), dialogRef);
   const prefersReducedMotion = useReducedMotion();
 
   const total = CERTIFICATIONS.length;
@@ -342,6 +345,11 @@ export const CertificationsSection: React.FC = () => {
             onClick={() => setSelectedCert(null)}
           >
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cert-dialog-title"
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
@@ -361,7 +369,7 @@ export const CertificationsSection: React.FC = () => {
                 {selectedCert.number} · {selectedCert.highlightBadge ?? 'Recognition'}
               </span>
 
-              <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">
+              <h3 id="cert-dialog-title" className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">
                 {selectedCert.title}
               </h3>
 
