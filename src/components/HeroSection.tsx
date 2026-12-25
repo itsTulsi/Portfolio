@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { Search, Sun, Moon } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { Magnet } from './Magnet';
 import { mountLivingPortrait } from '../lib/livingPortrait';
+import { ThemeMode } from './CommandPalette';
 
 interface HeroSectionProps {
   onContactClick: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  onOpenCommandPalette: () => void;
 }
 
 type NavId = 'about' | 'projects' | 'services' | 'experience';
@@ -25,7 +30,12 @@ const HINT_COPY: Record<HintStage, string> = {
   done: '',
 };
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onContactClick,
+  theme,
+  onToggleTheme,
+  onOpenCommandPalette,
+}) => {
   const [activeNav, setActiveNav] = useState<NavId | null>(null);
   const [hintStage, setHintStage] = useState<HintStage>('nose');
 
@@ -90,7 +100,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
         y={-12}
         className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pt-3 sm:pt-5 md:pt-7"
       >
-        <nav aria-label="Primary navigation" className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-4">
+        <nav aria-label="Primary navigation" className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <a
             href="#"
             className="text-[1.0625rem] font-semibold text-fg inline-flex items-center min-h-[44px]"
@@ -98,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             Tulsi
           </a>
 
-          <div className="flex flex-wrap items-center gap-4 sm:gap-7">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 sm:gap-5">
             {NAV_LINKS.map((item) => {
               const isActive = activeNav === item.id;
               return (
@@ -106,7 +116,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
                   key={item.id}
                   href={item.href}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`text-[1.0625rem] font-medium inline-flex items-center min-h-[44px] transition-colors duration-150 ${
+                  className={`text-[1rem] sm:text-[1.0625rem] font-medium inline-flex items-center min-h-[44px] transition-colors duration-150 ${
                     isActive ? 'text-vermilion' : 'text-fg-2 hover:text-fg'
                   }`}
                 >
@@ -117,9 +127,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             <button
               type="button"
               onClick={onContactClick}
-              className="text-[1.0625rem] font-medium text-fg-2 hover:text-fg inline-flex items-center min-h-[44px] transition-colors duration-150 cursor-pointer bg-transparent border-0"
+              className="text-[1rem] sm:text-[1.0625rem] font-medium text-fg-2 hover:text-fg inline-flex items-center min-h-[44px] transition-colors duration-150 cursor-pointer bg-transparent border-0"
             >
               Contact
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label="Open command palette (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-md border border-line bg-surface px-2.5 text-[0.875rem] font-medium text-fg-2 hover:text-fg hover:border-edge transition-colors cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ctrl K</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-pressed={theme === 'light'}
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-md border border-line bg-surface px-2.5 text-[0.875rem] font-medium text-fg-2 hover:text-fg hover:border-edge transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </button>
           </div>
         </nav>
@@ -197,7 +230,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       <div className="relative z-20 w-full px-[clamp(20px,5vw,64px)] pb-20 mt-auto">
         <div className="max-w-page mx-auto flex flex-col md:flex-row md:justify-between md:items-end gap-4 md:gap-6">
           <FadeIn delay={0.18} y={12} className="max-w-[340px] lg:max-w-[240px]">
-            <p className="text-sand text-[0.9375rem] font-medium mb-2">
+            <p className="text-sand-fg text-[0.9375rem] font-medium mb-2">
               1st of 806 at the NitroStack × MCP Buildathon, with my team
             </p>
             <p className="text-fg text-[1.25rem] leading-[1.45]">

@@ -4,24 +4,68 @@
 
 @layer base {
   :root {
+    --rgb-night: 10 10 10;
+    --rgb-surface: 17 17 17;
+    --rgb-raised: 26 26 26;
+    --rgb-line: 42 42 42;
+    --rgb-edge: 107 107 107;
+    --rgb-ink: 10 10 10;
+    --rgb-on-vermilion: 10 10 10;
+    --rgb-fg: 245 245 245;
+    --rgb-fg-2: 184 184 184;
+    --rgb-fg-3: 143 143 143;
+    --rgb-vermilion: 255 98 64;
+    --rgb-vermilion-hover: 255 122 92;
+    --rgb-sand: 233 216 188;
+    --rgb-sand-fg: 233 216 188;
+    --rgb-steel: 141 180 220;
+    --rgb-steel-card: 141 180 220;
+    --rgb-plum: 51 32 77;
     --color-night: #0A0A0A;
     --color-vermilion: #FF6240;
     --color-sand: #E9D8BC;
     --color-steel: #8DB4DC;
     --color-fg-2: #B8B8B8;
   }
+
+  html[data-theme='light'] {
+    --rgb-night: 246 243 236;
+    --rgb-surface: 239 235 227;
+    --rgb-raised: 255 253 249;
+    --rgb-line: 214 208 197;
+    --rgb-edge: 122 116 108;
+    --rgb-ink: 16 16 16;
+    --rgb-on-vermilion: 255 255 255;
+    --rgb-fg: 18 18 18;
+    --rgb-fg-2: 68 65 60;
+    --rgb-fg-3: 104 99 92;
+    --rgb-vermilion: 206 54 24;
+    --rgb-vermilion-hover: 184 44 17;
+    --rgb-sand: 237 224 201;
+    --rgb-sand-fg: 146 84 18;
+    --rgb-steel: 30 82 140;
+    --rgb-steel-card: 196 220 244;
+    --rgb-plum: 235 227 245;
+    --color-night: #F6F3EC;
+    --color-vermilion: #CE3618;
+    --color-sand: #925412;
+    --color-steel: #1E528C;
+    --color-fg-2: #44413C;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { color-scheme: dark; scroll-behavior: smooth; }
+  html[data-theme='light'] { color-scheme: light; }
   body { @apply bg-night font-sans text-fg-2; font-size: 1.0625rem; line-height: 1.6; }
   h1, h2, h3 { @apply text-fg; text-wrap: balance; }
   h1 { font-size: clamp(3.5rem, 13vw, 13rem); font-weight: 750; font-stretch: 115%; line-height: 0.95; letter-spacing: -0.03em; }
   h2 { font-size: clamp(2.25rem, 5vw, 4.5rem); font-weight: 700; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; }
   h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 650; font-stretch: 105%; line-height: 1.2; letter-spacing: -0.01em; }
-  :focus-visible { outline: 2px solid #FF6240; outline-offset: 3px; }
+  :focus-visible { outline: 2px solid rgb(var(--rgb-vermilion)); outline-offset: 3px; }
 }
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 font-semibold transition-colors; min-height: 48px; }
-  .btn-main { @apply bg-vermilion text-night hover:bg-vermilion-hover; }
+  .btn-main { @apply bg-vermilion text-on-vermilion hover:bg-vermilion-hover; }
   .btn-line { @apply border border-edge text-fg hover:border-fg hover:bg-raised; }
   .link { @apply text-steel underline underline-offset-4 hover:text-fg; }
   .tag { @apply rounded-md border border-line px-2.5 py-1 text-fg-2; font-size: 0.875rem; }

@@ -99,7 +99,7 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
           <button
             type="button"
             onClick={() => setAegisCut((prev) => !prev)}
-            className="btn bg-vermilion text-night hover:bg-vermilion-hover text-[0.9375rem] cursor-pointer"
+            className="btn bg-vermilion text-on-vermilion hover:bg-vermilion-hover text-[0.9375rem] cursor-pointer"
           >
             {aegisCut ? 'Undo' : 'Cut the link'}
           </button>
@@ -113,8 +113,8 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
 
   if (projectId === 'recallify') {
     return (
-      <div className={`${baseFrame} bg-sand text-night`}>
-        <h4 className="text-night max-w-[16ch]" style={headlineStyle}>
+      <div className={`${baseFrame} bg-sand text-ink`}>
+        <h4 className="text-ink max-w-[16ch]" style={headlineStyle}>
           You saved it. Now find it.
         </h4>
 
@@ -132,7 +132,7 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
               height="104"
               rx="6"
               transform="rotate(-10 74 100)"
-              className="fill-plum stroke-night"
+              className="fill-plum stroke-ink"
               strokeWidth="2.2"
             />
             <rect
@@ -142,7 +142,7 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
               height="104"
               rx="6"
               transform="rotate(6 100 94)"
-              className="fill-steel stroke-night"
+              className="fill-steel-card stroke-ink"
               strokeWidth="2.2"
             />
             <rect
@@ -152,24 +152,24 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
               height="104"
               rx="6"
               transform="rotate(-3 120 102)"
-              className="fill-sand stroke-night"
+              className="fill-sand stroke-ink"
               strokeWidth="2.2"
             />
 
             {/* Pulled Match Card */}
-            <rect x="228" y="64" width="112" height="92" rx="6" className="fill-night stroke-night" strokeWidth="2.2" />
+            <rect x="228" y="64" width="112" height="92" rx="6" className="fill-ink stroke-ink" strokeWidth="2.2" />
             <rect x="244" y="84" width="80" height="8" rx="2" className="fill-sand" />
-            <rect x="244" y="104" width="60" height="8" rx="2" className="fill-fg-2" />
+            <rect x="244" y="104" width="60" height="8" rx="2" className="fill-fg-3" />
             <circle cx="314" cy="134" r="7" className="fill-vermilion" />
 
             {/* Search Bar */}
-            <rect x="196" y="14" width="146" height="32" rx="6" className="fill-night stroke-night" strokeWidth="2" />
+            <rect x="196" y="14" width="146" height="32" rx="6" className="fill-ink stroke-ink" strokeWidth="2" />
             <circle cx="216" cy="30" r="6" fill="none" className="stroke-vermilion" strokeWidth="2.2" />
             <line x1="220" y1="34" x2="225" y2="39" className="stroke-vermilion" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="236" y1="30" x2="320" y2="30" className="stroke-fg-2" strokeWidth="3" strokeLinecap="round" />
+            <line x1="236" y1="30" x2="320" y2="30" className="stroke-sand" strokeWidth="3" strokeLinecap="round" />
 
             {/* Connector from search bar to pulled card */}
-            <line x1="284" y1="46" x2="284" y2="64" className="stroke-night" strokeWidth="2.5" />
+            <line x1="284" y1="46" x2="284" y2="64" className="stroke-ink" strokeWidth="2.5" />
           </svg>
         </div>
       </div>
@@ -269,8 +269,8 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
 
   if (projectId === 'ecoscan') {
     return (
-      <div className={`${baseFrame} bg-steel text-night`}>
-        <h4 className="text-night max-w-[16ch]" style={headlineStyle}>
+      <div className={`${baseFrame} bg-steel-card text-ink`}>
+        <h4 className="text-ink max-w-[16ch]" style={headlineStyle}>
           Was it really cleaned?
         </h4>
 
@@ -281,27 +281,27 @@ export const ProjectPoster: React.FC<ProjectPosterProps> = ({ projectId }) => {
             aria-hidden="true"
           >
             {/* Ground Horizon */}
-            <line x1="20" y1="146" x2="340" y2="146" className="stroke-night" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="20" y1="146" x2="340" y2="146" className="stroke-ink" strokeWidth="2.5" strokeLinecap="round" />
 
             {/* Pin 1: Verified Tick */}
-            <line x1="112" y1="92" x2="112" y2="146" className="stroke-night" strokeWidth="3" />
-            <circle cx="112" cy="64" r="34" className="fill-sand stroke-night" strokeWidth="2.5" />
+            <line x1="112" y1="92" x2="112" y2="146" className="stroke-ink" strokeWidth="3" />
+            <circle cx="112" cy="64" r="34" className="fill-sand stroke-ink" strokeWidth="2.5" />
             <polyline
               points="96,64 108,76 130,52"
               fill="none"
-              className="stroke-night"
+              className="stroke-ink"
               strokeWidth="4.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
             {/* Pin 2: Question Mark */}
-            <line x1="248" y1="92" x2="248" y2="146" className="stroke-night" strokeWidth="3" />
-            <circle cx="248" cy="64" r="34" className="fill-night stroke-night" strokeWidth="2.5" />
+            <line x1="248" y1="92" x2="248" y2="146" className="stroke-ink" strokeWidth="3" />
+            <circle cx="248" cy="64" r="34" className="fill-ink stroke-ink" strokeWidth="2.5" />
             <circle cx="248" cy="80" r="3" className="fill-vermilion" />
             <rect x="245" y="64" width="6" height="9" rx="2" className="fill-sand" />
             <circle cx="248" cy="52" r="9" fill="none" className="stroke-sand" strokeWidth="3.5" />
-            <rect x="237" y="54" width="10" height="8" className="fill-night" />
+            <rect x="237" y="54" width="10" height="8" className="fill-ink" />
           </svg>
         </div>
       </div>

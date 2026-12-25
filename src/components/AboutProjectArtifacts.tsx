@@ -42,7 +42,7 @@ const ArtifactShell: React.FC<ArtifactWrapperProps> = ({
           hovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
         }`}
       >
-        <span className="font-semibold text-sand">{label}</span>
+        <span className="font-semibold text-sand-fg">{label}</span>
         <span className="text-fg-2"> · {subtitle}</span>
       </div>
     </motion.div>
@@ -276,15 +276,15 @@ export const RecallifyArtifact: React.FC<{
                   }
             }
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            className="absolute w-[56%] h-[62%] rounded-xl border border-night bg-steel p-2.5 flex flex-col justify-between"
+            className="absolute w-[56%] h-[62%] rounded-xl border border-ink bg-steel-card p-2.5 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="h-2 w-2 rounded-full bg-vermilion" />
-              <span className="h-1.5 w-8 rounded-sm bg-night" />
+              <span className="h-1.5 w-8 rounded-sm bg-ink" />
             </div>
             <div className="space-y-1.5">
-              <div className="h-1.5 w-4/5 rounded-sm bg-night" />
-              <div className="h-1.5 w-3/5 rounded-sm bg-night" />
+              <div className="h-1.5 w-4/5 rounded-sm bg-ink" />
+              <div className="h-1.5 w-3/5 rounded-sm bg-ink" />
             </div>
           </motion.div>
 
@@ -301,17 +301,17 @@ export const RecallifyArtifact: React.FC<{
                   }
             }
             transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="relative w-[56%] h-[62%] rounded-xl border border-night bg-sand p-3 flex flex-col justify-between"
+            className="relative w-[56%] h-[62%] rounded-xl border border-ink bg-sand p-3 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="h-2.5 w-2.5 rounded-full bg-vermilion" />
-              <span className="h-1.5 w-7 rounded-sm bg-night" />
+              <span className="h-1.5 w-7 rounded-sm bg-ink" />
             </div>
 
             <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-sm bg-night" />
-              <div className="h-1.5 w-4/5 rounded-sm bg-night" />
-              <div className="h-1.5 w-2/3 rounded-sm bg-plum" />
+              <div className="h-1.5 w-full rounded-sm bg-ink" />
+              <div className="h-1.5 w-4/5 rounded-sm bg-ink" />
+              <div className="h-1.5 w-2/3 rounded-sm bg-vermilion" />
             </div>
           </motion.div>
         </motion.div>

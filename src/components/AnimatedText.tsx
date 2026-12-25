@@ -17,7 +17,7 @@ const AnimatedWord: React.FC<WordProps> = ({
   range,
 }) => {
   const opacity = useTransform(progress, range, [0, 1]);
-  const activeColorClass = highlighted ? 'text-sand' : 'text-fg';
+  const activeColorClass = highlighted ? 'text-sand-fg' : 'text-fg';
 
   return (
     <span className="relative inline-block">
@@ -63,7 +63,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
       <p ref={containerRef} className={className} style={style}>
         {words.map((word, wordIdx) => (
           <React.Fragment key={wordIdx}>
-            <span className={highlightSet.has(word) ? 'text-sand' : 'text-fg'}>{word}</span>
+            <span className={highlightSet.has(word) ? 'text-sand-fg' : 'text-fg'}>{word}</span>
             {wordIdx < words.length - 1 ? ' ' : ''}
           </React.Fragment>
         ))}

@@ -185,7 +185,7 @@ export const ExperienceSection: React.FC = () => {
                           aria-hidden="true"
                           className={`h-11 w-11 rounded-md border flex items-center justify-center transition-colors duration-150 ${
                             isExpanded
-                              ? 'bg-vermilion border-vermilion text-night'
+                              ? 'bg-vermilion border-vermilion text-on-vermilion'
                               : 'bg-raised border-edge text-fg'
                           }`}
                         >

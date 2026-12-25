@@ -83,9 +83,15 @@ const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const styles = getComputedStyle(document.documentElement);
-    const vermilion = styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)';
+    const readPalette = () => {
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        vermilion: styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)',
+      };
+    };
+    let { vermilion } = readPalette();
     const nightMuted = 'rgba(10, 10, 10, 0.24)';
+    let currentProgress = 0;
 
     const COLS = 31;
     const ROWS = 26; // 31 * 26 = 806 exact dots
@@ -93,6 +99,7 @@ const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
     const HIGHLIGHT_IDX = 394; // prominent interior dot landing last
 
     const drawDots = (progress: number) => {
+      currentProgress = progress;
       const rect = canvas.getBoundingClientRect();
       const cssW = Math.max(220, rect.width || 280);
       const cssH = Math.max(104, rect.height || 120);
@@ -138,11 +145,20 @@ const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
       }
     };
 
+    const mo = new MutationObserver(() => {
+      ({ vermilion } = readPalette());
+      drawDots(currentProgress);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
     if (reduced || animatedOnceRef.current) {
       drawDots(1);
       const onResize = () => drawDots(1);
       window.addEventListener('resize', onResize, { passive: true });
-      return () => window.removeEventListener('resize', onResize);
+      return () => {
+        mo.disconnect();
+        window.removeEventListener('resize', onResize);
+      };
     }
 
     let rafId = 0;
@@ -170,6 +186,7 @@ const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
     io.observe(canvas);
 
     return () => {
+      mo.disconnect();
       io.disconnect();
       window.cancelAnimationFrame(rafId);
     };
@@ -183,7 +200,7 @@ const Dots806Canvas: React.FC<{ reduced: boolean }> = ({ reduced }) => {
         aria-label="806 dots with one highlighted"
         className="w-full h-[112px] block"
       />
-      <p className="mt-2 text-[0.9375rem] font-medium text-night">
+      <p className="mt-2 text-[0.9375rem] font-medium text-ink">
         806 people took part. My team came first.
       </p>
     </div>
@@ -196,7 +213,7 @@ const WinIcon: React.FC<{
   reduced: boolean;
 }> = ({ type, active, reduced }) => {
   const boxClass = active
-    ? 'border-night/25 bg-night/10 text-night'
+    ? 'border-ink/25 bg-ink/10 text-ink'
     : 'border-line bg-surface text-fg-2';
 
   return (
@@ -274,10 +291,26 @@ const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = (
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const styles = getComputedStyle(document.documentElement);
-    const vermilion = styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)';
-    const sand = styles.getPropertyValue('--color-sand').trim() || 'rgb(233, 216, 188)';
-    const steel = styles.getPropertyValue('--color-steel').trim() || 'rgb(141, 180, 220)';
+    const readPalette = () => {
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        vermilion: styles.getPropertyValue('--color-vermilion').trim() || 'rgb(255, 98, 64)',
+        sand: styles.getPropertyValue('--color-sand').trim() || 'rgb(233, 216, 188)',
+        steel: styles.getPropertyValue('--color-steel').trim() || 'rgb(141, 180, 220)',
+        ringFront: document.documentElement.dataset.theme === 'light'
+          ? 'rgba(146, 84, 18, 0.55)'
+          : 'rgba(233, 216, 188, 0.55)',
+      };
+    };
+    let palette = readPalette();
+    let { vermilion, sand, steel } = palette;
+
+    const mo = new MutationObserver(() => {
+      palette = readPalette();
+      ({ vermilion, sand, steel } = palette);
+      if (reduced) drawScene();
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     let angleY = 0.55;
     let angleX = 0.36;
@@ -422,7 +455,7 @@ const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = (
           ctx.beginPath();
           ctx.moveTo(ringPts[i].x, ringPts[i].y);
           ctx.lineTo(ringPts[i + 1].x, ringPts[i + 1].y);
-          ctx.strokeStyle = 'rgba(233, 216, 188, 0.55)';
+          ctx.strokeStyle = palette.ringFront;
           ctx.stroke();
         }
       }
@@ -444,7 +477,10 @@ const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = (
       drawScene();
       const onResize = () => drawScene();
       window.addEventListener('resize', onResize, { passive: true });
-      return () => window.removeEventListener('resize', onResize);
+      return () => {
+        mo.disconnect();
+        window.removeEventListener('resize', onResize);
+      };
     }
 
     const io = new IntersectionObserver(
@@ -479,6 +515,7 @@ const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = (
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      mo.disconnect();
       io.disconnect();
       window.cancelAnimationFrame(rafId);
     };
@@ -578,17 +615,17 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
         }
         className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] h-full transition-colors duration-150 ${
           isCenter
-            ? 'bg-sand text-night border-sand'
+            ? 'bg-sand text-ink border-sand'
             : 'bg-raised text-fg border-line hover:border-edge'
         }`}
       >
         <div>
           <div className="flex items-start justify-between gap-3 mb-5">
             <div>
-              <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+              <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
                 {item.number} · {item.issuer}
               </p>
-              <p className={`text-[0.9375rem] ${isCenter ? 'text-night' : 'text-fg-3'}`}>
+              <p className={`text-[0.9375rem] ${isCenter ? 'text-ink' : 'text-fg-3'}`}>
                 {item.context}
               </p>
             </div>
@@ -601,20 +638,20 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
-              isCenter ? 'text-night' : 'text-sand'
+              isCenter ? 'text-ink' : 'text-sand-fg'
             }`}
           >
             {item.result}
           </motion.p>
 
-          <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
+          <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-ink' : 'text-fg'}`}>
             {item.event}
           </h3>
 
           {isCenter && item.number === '01' ? (
             <Dots806Canvas reduced={reduced} />
           ) : (
-            <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+            <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
               {item.description}
             </p>
           )}
@@ -626,7 +663,7 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
               <span
                 key={tag}
                 className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
-                  isCenter ? 'border-night/30 text-night' : 'border-line text-fg-2'
+                  isCenter ? 'border-ink/30 text-ink' : 'border-line text-fg-2'
                 }`}
               >
                 {tag}
@@ -639,7 +676,7 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectCenter(item)}
-                className="btn bg-night text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
+                className="btn bg-ink text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
               >
                 View details
               </button>
@@ -735,32 +772,32 @@ export const CertificationsSection: React.FC = () => {
               <article
                 key={item.number}
                 className={`snap-center shrink-0 w-[86vw] sm:w-[70vw] flex flex-col justify-between rounded-xl border p-6 min-h-[340px] transition-colors duration-150 ${
-                  isCenter ? 'bg-sand text-night border-sand' : 'bg-raised text-fg border-line'
+                  isCenter ? 'bg-sand text-ink border-sand' : 'bg-raised text-fg border-line'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-5">
                     <div>
-                      <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                      <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
                         {item.number} · {item.issuer}
                       </p>
-                      <p className={`text-[0.9375rem] ${isCenter ? 'text-night' : 'text-fg-3'}`}>
+                      <p className={`text-[0.9375rem] ${isCenter ? 'text-ink' : 'text-fg-3'}`}>
                         {item.context}
                       </p>
                     </div>
                     <WinIcon type={item.iconType} active={isCenter} reduced={prefersReducedMotion} />
                   </div>
 
-                  <p className={`text-3xl font-bold leading-none mb-2 ${isCenter ? 'text-night' : 'text-sand'}`}>
+                  <p className={`text-3xl font-bold leading-none mb-2 ${isCenter ? 'text-ink' : 'text-sand-fg'}`}>
                     {item.result}
                   </p>
-                  <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-night' : 'text-fg'}`}>
+                  <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-ink' : 'text-fg'}`}>
                     {item.event}
                   </h3>
                   {isCenter && item.number === '01' ? (
                     <Dots806Canvas reduced={prefersReducedMotion} />
                   ) : (
-                    <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-night' : 'text-fg-2'}`}>
+                    <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
                       {item.description}
                     </p>
                   )}
@@ -772,7 +809,7 @@ export const CertificationsSection: React.FC = () => {
                       <span
                         key={tag}
                         className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
-                          isCenter ? 'border-night/30 text-night' : 'border-line text-fg-2'
+                          isCenter ? 'border-ink/30 text-ink' : 'border-line text-fg-2'
                         }`}
                       >
                         {tag}
@@ -784,7 +821,7 @@ export const CertificationsSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedWin(item)}
-                        className="btn bg-night text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
+                        className="btn bg-ink text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
                       >
                         View details
                       </button>
@@ -886,7 +923,7 @@ export const CertificationsSection: React.FC = () => {
                 <X className="h-4 w-4" />
               </button>
 
-              <p className="text-[0.9375rem] font-medium text-sand mb-1 pr-12">
+              <p className="text-[0.9375rem] font-medium text-sand-fg mb-1 pr-12">
                 {selectedWin.number} · {selectedWin.result}
               </p>
 
