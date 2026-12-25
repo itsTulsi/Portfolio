@@ -5,29 +5,77 @@ import clickImg from '../assets/cursor/click.png';
 
 type CursorState = 'idle' | 'hover' | 'click';
 
-const INTERACTIVE_SELECTOR =
-  'a, button, [role="button"], .contact-btn, #magnetWrap';
+const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .contact-btn, #magnetWrap';
 const HIDDEN_OVER_SELECTOR =
   'input, textarea, select, [contenteditable="true"], [role="dialog"]';
+const STORAGE_KEY = 'tulsi-mascot-hidden';
+
+const SPEECH_TRIGGERS: { id: string; selector: string; line: string }[] = [
+  { id: 'aegis', selector: '[data-mascot-zone="aegis-poster"]', line: 'Try breaking it.' },
+  { id: 'dots', selector: '[data-mascot-zone="dots-806"]', line: "That's us!" },
+  { id: 'experience', selector: '#experience', line: 'Busy year.' },
+  { id: 'sayhello', selector: '#contact', line: "Don't be shy." },
+];
+
+function readHiddenPref(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function writeHiddenPref(hidden: boolean): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, hidden ? 'true' : 'false');
+  } catch {
+    // Ignore storage unavailability in private browsing or restricted iframes
+  }
+}
 
 export const MascotCursor: React.FC = () => {
-  const [enabled, setEnabled] = useState(false);
+  const [capable, setCapable] = useState(false);
+  const [hiddenByUser, setHiddenByUser] = useState<boolean>(() => readHiddenPref());
   const [cursorState, setCursorState] = useState<CursorState>('idle');
   const [visible, setVisible] = useState(false);
+  const [bubbleText, setBubbleText] = useState<string | null>(null);
+  const [flipBubbleLeft, setFlipBubbleLeft] = useState(false);
 
   const mascotWrapRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<CursorState>('idle');
   const visibleRef = useRef(false);
   const clickTimerRef = useRef<number>(0);
+  const bubbleTimerRef = useRef<number>(0);
+  const seenZonesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const fineMq = window.matchMedia('(pointer: fine)');
     const hoverMq = window.matchMedia('(any-hover: hover)');
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const shouldEnable = () => fineMq.matches && hoverMq.matches && !reducedMq.matches;
+    const syncCapable = () => {
+      setCapable(fineMq.matches && hoverMq.matches && !reducedMq.matches);
+    };
 
-    let active = false;
+    syncCapable();
+    fineMq.addEventListener('change', syncCapable);
+    hoverMq.addEventListener('change', syncCapable);
+    reducedMq.addEventListener('change', syncCapable);
+
+    return () => {
+      fineMq.removeEventListener('change', syncCapable);
+      hoverMq.removeEventListener('change', syncCapable);
+      reducedMq.removeEventListener('change', syncCapable);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!capable || hiddenByUser) {
+      setVisible(false);
+      setBubbleText(null);
+      return;
+    }
+
     let rafId = 0;
     let targetX = -200;
     let targetY = -200;
@@ -53,12 +101,29 @@ export const MascotCursor: React.FC = () => {
       setCursorState(next);
     };
 
+    const maybeSpeak = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return;
+      for (const item of SPEECH_TRIGGERS) {
+        if (seenZonesRef.current.has(item.id)) continue;
+        if (target.closest(item.selector)) {
+          seenZonesRef.current.add(item.id);
+          window.clearTimeout(bubbleTimerRef.current);
+          setBubbleText(item.line);
+          bubbleTimerRef.current = window.setTimeout(() => {
+            setBubbleText(null);
+          }, 2000);
+          break;
+        }
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
         return;
       }
       targetX = e.clientX;
       targetY = e.clientY;
+      setFlipBubbleLeft(window.innerWidth - targetX < 210);
 
       if (e.target instanceof Element && e.target.closest(HIDDEN_OVER_SELECTOR)) {
         setVisibility(false);
@@ -70,6 +135,7 @@ export const MascotCursor: React.FC = () => {
         currY = targetY;
       }
       setVisibility(true);
+      maybeSpeak(e.target);
 
       if (stateRef.current !== 'click') {
         applyState(resolveHoverState(e.target));
@@ -101,102 +167,108 @@ export const MascotCursor: React.FC = () => {
       currX += (targetX - currX) * 0.35;
       currY += (targetY - currY) * 0.35;
 
-      mascotWrapRef.current.style.transform = `translate3d(${currX + 14}px, ${currY + 14}px, 0)`;
+      mascotWrapRef.current.style.transform = `translate3d(${currX + 16}px, ${currY + 16}px, 0)`;
     };
 
-    const start = () => {
-      if (active) return;
-      active = true;
-      setEnabled(true);
-      rafId = requestAnimationFrame(animate);
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      window.addEventListener('pointerdown', onPointerDown, { passive: true });
-      document.addEventListener('mouseleave', onMouseLeave);
-      document.addEventListener('mouseenter', onMouseEnter);
-    };
+    rafId = requestAnimationFrame(animate);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('mouseleave', onMouseLeave);
+    document.addEventListener('mouseenter', onMouseEnter);
 
-    const stop = () => {
-      if (!active) return;
-      active = false;
+    return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(clickTimerRef.current);
+      window.clearTimeout(bubbleTimerRef.current);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);
-      setVisibility(false);
-      setEnabled(false);
+      visibleRef.current = false;
     };
+  }, [capable, hiddenByUser]);
 
-    const syncCapability = () => {
-      if (shouldEnable()) start();
-      else stop();
-    };
+  if (!capable) return null;
 
-    syncCapability();
-    fineMq.addEventListener('change', syncCapability);
-    hoverMq.addEventListener('change', syncCapability);
-    reducedMq.addEventListener('change', syncCapability);
-
-    return () => {
-      fineMq.removeEventListener('change', syncCapability);
-      hoverMq.removeEventListener('change', syncCapability);
-      reducedMq.removeEventListener('change', syncCapability);
-      stop();
-    };
-  }, []);
-
-  if (!enabled) return null;
+  const toggleHidden = () => {
+    setHiddenByUser((prev) => {
+      const next = !prev;
+      writeHiddenPref(next);
+      return next;
+    });
+  };
 
   return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-40 transition-opacity duration-150 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
-    >
-      <div
-        ref={mascotWrapRef}
-        className="pointer-events-none fixed left-0 top-0"
-        style={{ willChange: 'transform' }}
-      >
+    <>
+      {!hiddenByUser && (
         <div
-          className={`relative h-[40px] mascot-float ${
-            cursorState === 'click' ? 'mascot-click-pop' : ''
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-40 transition-opacity duration-150 ${
+            visible ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <img
-            src={idleImg}
-            alt=""
-            width={40}
-            height={40}
-            draggable={false}
-            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-              cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-          <img
-            src={hoverImg}
-            alt=""
-            width={40}
-            height={40}
-            draggable={false}
-            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-              cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-          <img
-            src={clickImg}
-            alt=""
-            width={40}
-            height={40}
-            draggable={false}
-            className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-              cursorState === 'click' ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          <div
+            ref={mascotWrapRef}
+            className="pointer-events-none fixed left-0 top-0"
+            style={{ willChange: 'transform' }}
+          >
+            <div
+              className={`relative h-[40px] mascot-float ${
+                cursorState === 'click' ? 'mascot-click-pop' : ''
+              }`}
+            >
+              <img
+                src={idleImg}
+                alt=""
+                width={40}
+                height={40}
+                draggable={false}
+                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+                  cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <img
+                src={hoverImg}
+                alt=""
+                width={40}
+                height={40}
+                draggable={false}
+                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+                  cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <img
+                src={clickImg}
+                alt=""
+                width={40}
+                height={40}
+                draggable={false}
+                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
+                  cursorState === 'click' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {bubbleText && (
+                <div
+                  className={`pointer-events-none absolute top-1 rounded-md border border-line bg-raised px-2.5 py-1 text-[0.875rem] font-medium text-fg whitespace-nowrap ${
+                    flipBubbleLeft ? 'right-[48px]' : 'left-[48px]'
+                  }`}
+                >
+                  {bubbleText}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      <button
+        type="button"
+        onClick={toggleHidden}
+        className="fixed bottom-4 right-4 z-40 rounded-md border border-edge bg-raised px-3 min-h-[44px] text-[0.875rem] font-medium text-fg-2 hover:text-fg hover:border-fg transition-colors cursor-pointer"
+      >
+        {hiddenByUser ? 'Show mascot' : 'Hide mascot'}
+      </button>
+    </>
   );
 };
