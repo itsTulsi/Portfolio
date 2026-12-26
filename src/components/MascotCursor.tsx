@@ -1,9 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import idleImg from '../assets/cursor/idle.png';
 import hoverImg from '../assets/cursor/hover.png';
 import clickImg from '../assets/cursor/click.png';
 
 type CursorState = 'idle' | 'hover' | 'click';
+type MascotMode = 'off' | 'desktop' | 'mobile';
+
+const SPRITE_ASSETS: { state: CursorState; src: string }[] = [
+  { state: 'idle', src: idleImg },
+  { state: 'hover', src: hoverImg },
+  { state: 'click', src: clickImg },
+];
 
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .contact-btn, #magnetWrap';
 const HIDDEN_OVER_SELECTOR =
@@ -16,6 +24,56 @@ const SPEECH_TRIGGERS: { id: string; selector: string; line: string }[] = [
   { id: 'experience', selector: '#experience', line: 'Busy year.' },
   { id: 'sayhello', selector: '#contact', line: "Don't be shy." },
 ];
+
+const MOBILE_LINES: { id: string; selector: string; line: string }[] = [
+  { id: 'projects', selector: '#projects', line: 'Slide through builds.' },
+  { id: 'skills', selector: '#services', line: 'Tap a skill to trace.' },
+  { id: 'experience', selector: '#experience', line: 'Busy year.' },
+  { id: 'wins', selector: '#certifications', line: '1st of 806!' },
+  { id: 'sayhello', selector: '#contact', line: "Don't be shy." },
+];
+
+const MOBILE_TAP_LINES = [
+  'Tap my portrait above!',
+  'Ctrl+K or scroll around.',
+  'Built with care.',
+];
+
+const MascotSprites: React.FC<{
+  activeState: CursorState;
+  size: number;
+  centered?: boolean;
+}> = ({ activeState, size, centered = false }) => {
+  const animClass =
+    activeState === 'click'
+      ? 'mascot-click-pop'
+      : activeState === 'hover'
+      ? 'mascot-hover-bounce'
+      : 'mascot-float';
+  const posClass = centered ? 'left-1/2 -translate-x-1/2' : 'left-0';
+
+  return (
+    <span
+      className={`relative block ${animClass}`}
+      style={{ height: size, width: size }}
+    >
+      {SPRITE_ASSETS.map(({ state, src }) => (
+        <img
+          key={state}
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          draggable={false}
+          style={{ height: size }}
+          className={`pointer-events-none select-none absolute top-0 ${posClass} w-auto max-w-none transition-opacity duration-75 ${
+            activeState === state ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
+    </span>
+  );
+};
 
 function readHiddenPref(): boolean {
   try {
@@ -34,11 +92,13 @@ function writeHiddenPref(hidden: boolean): void {
 }
 
 export const MascotCursor: React.FC = () => {
-  const [capable, setCapable] = useState(false);
+  const [mode, setMode] = useState<MascotMode>('off');
   const [hiddenByUser, setHiddenByUser] = useState<boolean>(() => readHiddenPref());
   const [cursorState, setCursorState] = useState<CursorState>('idle');
+  const [mobileState, setMobileState] = useState<CursorState>('idle');
   const [visible, setVisible] = useState(false);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
+  const [mobileBubble, setMobileBubble] = useState<string | null>(null);
   const [flipBubbleLeft, setFlipBubbleLeft] = useState(false);
 
   const mascotWrapRef = useRef<HTMLDivElement>(null);
@@ -48,31 +108,44 @@ export const MascotCursor: React.FC = () => {
   const visibleRef = useRef(false);
   const clickTimerRef = useRef<number>(0);
   const bubbleTimerRef = useRef<number>(0);
+  const mobileTimerRef = useRef<number>(0);
+  const mobileBubbleTimerRef = useRef<number>(0);
+  const mobileTapCountRef = useRef(0);
   const seenZonesRef = useRef<Set<string>>(new Set());
+  const seenMobileZonesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const fineMq = window.matchMedia('(pointer: fine)');
     const hoverMq = window.matchMedia('(any-hover: hover)');
+    const narrowMq = window.matchMedia('(max-width: 767px)');
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const syncCapable = () => {
-      setCapable(fineMq.matches && hoverMq.matches && !reducedMq.matches);
+    const syncMode = () => {
+      if (reducedMq.matches) {
+        setMode('off');
+      } else if (fineMq.matches && hoverMq.matches && !narrowMq.matches) {
+        setMode('desktop');
+      } else {
+        setMode('mobile');
+      }
     };
 
-    syncCapable();
-    fineMq.addEventListener('change', syncCapable);
-    hoverMq.addEventListener('change', syncCapable);
-    reducedMq.addEventListener('change', syncCapable);
+    syncMode();
+    fineMq.addEventListener('change', syncMode);
+    hoverMq.addEventListener('change', syncMode);
+    narrowMq.addEventListener('change', syncMode);
+    reducedMq.addEventListener('change', syncMode);
 
     return () => {
-      fineMq.removeEventListener('change', syncCapable);
-      hoverMq.removeEventListener('change', syncCapable);
-      reducedMq.removeEventListener('change', syncCapable);
+      fineMq.removeEventListener('change', syncMode);
+      hoverMq.removeEventListener('change', syncMode);
+      narrowMq.removeEventListener('change', syncMode);
+      reducedMq.removeEventListener('change', syncMode);
     };
   }, []);
 
   useEffect(() => {
-    if (!capable || hiddenByUser) {
+    if (mode !== 'desktop' || hiddenByUser) {
       document.documentElement.classList.remove('mascot-cursor-active');
       setVisible(false);
       setBubbleText(null);
@@ -210,9 +283,49 @@ export const MascotCursor: React.FC = () => {
       document.documentElement.classList.remove('mascot-cursor-active');
       visibleRef.current = false;
     };
-  }, [capable, hiddenByUser]);
+  }, [mode, hiddenByUser]);
 
-  if (!capable) return null;
+  // Mobile touch companion: wave and share one-time speech bubbles while scrolling sections
+  useEffect(() => {
+    if (mode !== 'mobile' || hiddenByUser) {
+      setMobileBubble(null);
+      setMobileState('idle');
+      return;
+    }
+
+    const triggerMobileLine = (line: string) => {
+      window.clearTimeout(mobileTimerRef.current);
+      window.clearTimeout(mobileBubbleTimerRef.current);
+      setMobileState('hover');
+      setMobileBubble(line);
+      mobileTimerRef.current = window.setTimeout(() => setMobileState('idle'), 900);
+      mobileBubbleTimerRef.current = window.setTimeout(() => setMobileBubble(null), 2400);
+    };
+
+    const onScroll = () => {
+      const midY = window.innerHeight * 0.55;
+      for (const item of MOBILE_LINES) {
+        if (seenMobileZonesRef.current.has(item.id)) continue;
+        const el = document.querySelector(item.selector);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= midY && r.bottom >= 80) {
+          seenMobileZonesRef.current.add(item.id);
+          triggerMobileLine(item.line);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(mobileTimerRef.current);
+      window.clearTimeout(mobileBubbleTimerRef.current);
+    };
+  }, [mode, hiddenByUser]);
+
+  if (mode === 'off') return null;
 
   const toggleHidden = () => {
     setHiddenByUser((prev) => {
@@ -221,6 +334,62 @@ export const MascotCursor: React.FC = () => {
       return next;
     });
   };
+
+  const handleMobileTap = () => {
+    window.clearTimeout(mobileTimerRef.current);
+    window.clearTimeout(mobileBubbleTimerRef.current);
+    setMobileState('click');
+    const line = MOBILE_TAP_LINES[mobileTapCountRef.current % MOBILE_TAP_LINES.length];
+    mobileTapCountRef.current += 1;
+    setMobileBubble(line);
+    mobileTimerRef.current = window.setTimeout(() => {
+      setMobileState('hover');
+      mobileTimerRef.current = window.setTimeout(() => setMobileState('idle'), 700);
+    }, 220);
+    mobileBubbleTimerRef.current = window.setTimeout(() => setMobileBubble(null), 2400);
+  };
+
+  if (mode === 'mobile') {
+    return (
+      <>
+        {!hiddenByUser ? (
+          <div className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5">
+            {mobileBubble && (
+              <div className="pointer-events-none rounded-md border border-line bg-raised px-2.5 py-1 text-[0.8125rem] font-medium text-fg whitespace-nowrap">
+                {mobileBubble}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleMobileTap}
+              aria-label="Mascot companion, tap to wave"
+              className="min-h-[44px] min-w-[44px] rounded-full border border-edge bg-raised/95 px-1.5 flex items-center justify-center cursor-pointer"
+            >
+              <MascotSprites activeState={mobileState} size={34} centered />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleHidden}
+              aria-label="Hide mascot"
+              className="min-h-[44px] min-w-[44px] rounded-full border border-line bg-surface/95 flex items-center justify-center text-fg-3 hover:text-fg hover:border-edge transition-colors cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={toggleHidden}
+            className="fixed bottom-4 right-4 z-40 rounded-md border border-edge bg-raised px-3 min-h-[44px] text-[0.875rem] font-medium text-fg-2 hover:text-fg hover:border-fg transition-colors cursor-pointer"
+          >
+            Show mascot
+          </button>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -264,55 +433,18 @@ export const MascotCursor: React.FC = () => {
             style={{ willChange: 'transform' }}
           >
             <div ref={mascotTiltRef} style={{ willChange: 'transform' }}>
-              <div
-                className={`relative h-[40px] ${
-                  cursorState === 'click'
-                    ? 'mascot-click-pop'
-                    : cursorState === 'hover'
-                    ? 'mascot-hover-bounce'
-                    : 'mascot-float'
-                }`}
-              >
-              <img
-                src={idleImg}
-                alt=""
-                width={40}
-                height={40}
-                draggable={false}
-                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-                  cursorState === 'idle' ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              <img
-                src={hoverImg}
-                alt=""
-                width={40}
-                height={40}
-                draggable={false}
-                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-                  cursorState === 'hover' ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              <img
-                src={clickImg}
-                alt=""
-                width={40}
-                height={40}
-                draggable={false}
-                className={`pointer-events-none select-none absolute left-0 top-0 h-[40px] w-auto max-w-none transition-opacity duration-75 ${
-                  cursorState === 'click' ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+              <div className="relative h-[40px]">
+                <MascotSprites activeState={cursorState} size={40} />
 
-              {bubbleText && (
-                <div
-                  className={`pointer-events-none absolute top-1 rounded-md border border-line bg-raised px-2.5 py-1 text-[0.875rem] font-medium text-fg whitespace-nowrap ${
-                    flipBubbleLeft ? 'right-[48px]' : 'left-[48px]'
-                  }`}
-                >
-                  {bubbleText}
-                </div>
-              )}
+                {bubbleText && (
+                  <div
+                    className={`pointer-events-none absolute top-1 rounded-md border border-line bg-raised px-2.5 py-1 text-[0.875rem] font-medium text-fg whitespace-nowrap ${
+                      flipBubbleLeft ? 'right-[48px]' : 'left-[48px]'
+                    }`}
+                  >
+                    {bubbleText}
+                  </div>
+                )}
               </div>
             </div>
           </div>
