@@ -214,4 +214,36 @@ html.mascot-cursor-active [contenteditable="true"] {
   animation: mascot-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes skill-edge-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes skill-node-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.42);
+    opacity: 0.14;
+  }
+}
+
+.skill-edge-animated {
+  stroke-dasharray: 5 7;
+  animation: skill-edge-flow 1.3s linear infinite;
+}
+
+.skill-node-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skill-node-pulse 2.2s ease-in-out infinite;
+}
+
 
