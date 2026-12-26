@@ -148,6 +148,38 @@
   animation-play-state: paused;
 }
 
+@keyframes converge-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes converge-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.converge-track-left {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: converge-right 24s linear infinite;
+}
+
+.converge-track-right {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: converge-left 24s linear infinite;
+}
+
 html.mascot-cursor-active,
 html.mascot-cursor-active body,
 html.mascot-cursor-active a,
@@ -207,11 +239,104 @@ html.mascot-cursor-active [contenteditable="true"] {
 }
 
 .mascot-hover-bounce {
-  animation: mascot-wave 0.9s ease-in-out infinite;
+  animation: mascot-wave 0.85s ease-in-out infinite;
 }
 
 .mascot-click-pop {
   animation: mascot-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mascot-spin {
+  0% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-10px) scale(1.16) rotate(130deg);
+  }
+  70% {
+    transform: translateY(-6px) scale(1.1) rotate(290deg);
+  }
+  100% {
+    transform: translateY(0px) scale(1) rotate(360deg);
+  }
+}
+
+@keyframes mascot-excited-wiggle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-6deg) scale(1.06);
+  }
+  25% {
+    transform: translateY(-6px) rotate(8deg) scale(1.12);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-8deg) scale(1.08);
+  }
+  75% {
+    transform: translateY(-6px) rotate(7deg) scale(1.12);
+  }
+}
+
+@keyframes mascot-peek-idle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  22% {
+    transform: translateY(-4px) rotate(-9deg) scale(1.04);
+  }
+  55% {
+    transform: translateY(-2px) rotate(9deg) scale(1.04);
+  }
+  80% {
+    transform: translateY(-3px) rotate(-4deg) scale(1.02);
+  }
+}
+
+@keyframes mascot-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.76);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes mascot-ring-burst {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.mascot-spin-jump {
+  animation: mascot-spin 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mascot-excited {
+  animation: mascot-excited-wiggle 0.65s ease-in-out infinite;
+}
+
+.mascot-peek {
+  animation: mascot-peek-idle 1.8s ease-in-out infinite;
+}
+
+.mascot-bubble-in {
+  animation: mascot-bubble-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mascot-click-ripple {
+  animation: mascot-ring-burst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes skill-edge-flow {
@@ -244,6 +369,199 @@ html.mascot-cursor-active [contenteditable="true"] {
   transform-box: fill-box;
   transform-origin: center;
   animation: skill-node-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes bg-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bg-slow-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bg-breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.58;
+  }
+  50% {
+    transform: scale(1.09) translate3d(0, -10px, 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes bg-sweep-x {
+  0% {
+    transform: translate3d(-45%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(145%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bg-float-up {
+  0% {
+    transform: translate3d(0, 20px, 0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(0, -52px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes bg-sonar {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+@keyframes bg-dash-flow {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bg-grid-pan {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-48px, -48px, 0);
+  }
+}
+
+.bg-anim-spin {
+  animation: bg-slow-spin 56s linear infinite;
+}
+
+.bg-anim-spin-rev {
+  animation: bg-slow-spin-rev 78s linear infinite;
+}
+
+.bg-anim-breathe {
+  animation: bg-breathe 9s ease-in-out infinite;
+}
+
+.bg-anim-sweep {
+  animation: bg-sweep-x 11s ease-in-out infinite;
+}
+
+.bg-anim-float-up {
+  animation: bg-float-up 7s ease-in-out infinite;
+}
+
+.bg-anim-sonar {
+  animation: bg-sonar 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.bg-anim-dash {
+  animation: bg-dash-flow 3.2s linear infinite;
+}
+
+.bg-anim-grid-pan {
+  animation: bg-grid-pan 22s linear infinite;
+}
+
+@keyframes bg-rise-beam {
+  0% {
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, -120%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bg-twinkle {
+  0%,
+  100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.25) rotate(45deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes bg-drift-diag {
+  0%,
+  100% {
+    transform: translate3d(-18px, 10px, 0) rotate(-6deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) rotate(6deg);
+    opacity: 0.88;
+  }
+}
+
+.bg-anim-rise-beam {
+  animation: bg-rise-beam 7.5s linear infinite;
+}
+
+.bg-anim-twinkle {
+  animation: bg-twinkle 4.2s ease-in-out infinite;
+}
+
+.bg-anim-drift-diag {
+  animation: bg-drift-diag 11s ease-in-out infinite;
+}
+
+/* Hide scrollbars cleanly on custom interactive horizontal scrollers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-section-backdrop] * {
+    animation: none !important;
+  }
 }
 
 

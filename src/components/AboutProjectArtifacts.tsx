@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { motion, MotionValue, useReducedMotion, useTransform } from 'framer-motion';
 
 interface ArtifactWrapperProps {
@@ -201,12 +201,181 @@ export const AegisArtifact: React.FC<{
 };
 
 /* ============================================================================
- * 2. RECALLIFY — Floating Digital Memory Vault (Top-Right)
+ * 2. RECALLIFY — Choreographed 3.5" HD Floppy Disk Stack (Top-Right)
  * ============================================================================ */
+interface FloppySpec {
+  id: string;
+  label: string;
+  code: string;
+  shellClass: string;
+  edgeClass: string;
+  shutterBgClass: string;
+  shutterInkClass: string;
+  decalBgClass: string;
+  decalInkClass: string;
+  accentClass: string;
+  glyph: 'cluster' | 'burst' | 'cards' | 'orbit' | 'wave';
+}
+
+const FLOPPY_DISKS: FloppySpec[] = [
+  {
+    id: 'recallify',
+    label: 'Recallify',
+    code: 'SA 001',
+    shellClass: 'bg-raised border-edge/60 text-fg',
+    edgeClass: 'border-fg/15',
+    shutterBgClass: 'bg-gradient-to-br from-fg-2 via-fg-3/90 to-fg-2 border-night/40',
+    shutterInkClass: 'text-night',
+    decalBgClass: 'bg-night border-edge/40',
+    decalInkClass: 'text-fg',
+    accentClass: 'bg-steel',
+    glyph: 'cluster',
+  },
+  {
+    id: 'traces',
+    label: 'Traces',
+    code: 'SA 002',
+    shellClass: 'bg-sand border-ink/25 text-ink',
+    edgeClass: 'border-ink/20',
+    shutterBgClass: 'bg-gradient-to-br from-vermilion via-vermilion-hover to-vermilion border-ink/25',
+    shutterInkClass: 'text-on-vermilion',
+    decalBgClass: 'bg-surface border-line',
+    decalInkClass: 'text-fg',
+    accentClass: 'bg-vermilion',
+    glyph: 'burst',
+  },
+  {
+    id: 'diagrams',
+    label: 'Diagrams',
+    code: 'SA 003',
+    shellClass: 'bg-plum border-edge/60 text-fg',
+    edgeClass: 'border-fg/15',
+    shutterBgClass: 'bg-gradient-to-r from-steel via-sand to-vermilion border-night/30',
+    shutterInkClass: 'text-ink',
+    decalBgClass: 'bg-night/95 border-edge/40',
+    decalInkClass: 'text-fg',
+    accentClass: 'bg-sand',
+    glyph: 'cards',
+  },
+  {
+    id: 'context',
+    label: 'Context',
+    code: 'SA 004',
+    shellClass: 'bg-steel-card border-ink/25 text-ink',
+    edgeClass: 'border-ink/20',
+    shutterBgClass: 'bg-gradient-to-br from-sand via-sand/85 to-vermilion/80 border-ink/25',
+    shutterInkClass: 'text-ink',
+    decalBgClass: 'bg-raised border-edge/50',
+    decalInkClass: 'text-fg',
+    accentClass: 'bg-steel',
+    glyph: 'orbit',
+  },
+  {
+    id: 'snapshot',
+    label: 'Snapshot',
+    code: 'SA 005',
+    shellClass: 'bg-steel border-ink/25 text-ink',
+    edgeClass: 'border-ink/20',
+    shutterBgClass: 'bg-gradient-to-br from-fg via-steel-card to-fg-2 border-ink/25',
+    shutterInkClass: 'text-ink',
+    decalBgClass: 'bg-night border-edge/40',
+    decalInkClass: 'text-fg',
+    accentClass: 'bg-vermilion',
+    glyph: 'wave',
+  },
+];
+
+const FloppyGlyph: React.FC<{ kind: FloppySpec['glyph'] }> = ({ kind }) => {
+  switch (kind) {
+    case 'cluster':
+      return (
+        <svg viewBox="0 0 48 36" className="w-8 h-6" aria-hidden="true">
+          <circle cx="19" cy="11" r="5" className="fill-vermilion" />
+          <circle cx="29" cy="11" r="5" className="fill-sand" />
+          <circle cx="19" cy="21" r="5" className="fill-steel" />
+          <circle cx="29" cy="21" r="5" className="fill-plum stroke-fg/40" strokeWidth="1" />
+          <circle cx="19" cy="30" r="4.5" className="fill-sand/85" />
+        </svg>
+      );
+    case 'burst':
+      return (
+        <svg viewBox="0 0 48 36" className="w-8 h-6" aria-hidden="true">
+          {[0, 30, 60, 90, 120, 150].map((deg) => (
+            <rect
+              key={deg}
+              x="22.5"
+              y="4"
+              width="3"
+              height="28"
+              rx="1.5"
+              className="fill-vermilion/85"
+              transform={`rotate(${deg} 24 18)`}
+            />
+          ))}
+          <circle cx="24" cy="18" r="3.5" className="fill-sand" />
+        </svg>
+      );
+    case 'cards':
+      return (
+        <svg viewBox="0 0 48 36" className="w-8 h-6" aria-hidden="true">
+          <rect x="10" y="7" width="13" height="10" rx="2" className="fill-steel" />
+          <rect x="25" y="7" width="13" height="10" rx="2" className="fill-vermilion" />
+          <rect x="17" y="19" width="14" height="10" rx="2" className="fill-sand" />
+          <path d="M 23 12 L 25 12 M 24 17 L 24 19" className="stroke-fg-2" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'orbit':
+      return (
+        <svg viewBox="0 0 48 36" className="w-8 h-6" aria-hidden="true">
+          <circle cx="24" cy="18" r="9" fill="none" className="stroke-steel" strokeWidth="2" />
+          <ellipse cx="24" cy="18" rx="15" ry="6" fill="none" className="stroke-sand" strokeWidth="1.6" transform="rotate(-24 24 18)" />
+          <circle cx="24" cy="18" r="3.2" className="fill-vermilion" />
+        </svg>
+      );
+    case 'wave':
+      return (
+        <svg viewBox="0 0 48 36" className="w-8 h-6" aria-hidden="true">
+          <path d="M 6 18 Q 15 6 24 18 T 42 18" fill="none" className="stroke-steel" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M 6 22 Q 15 30 24 20 T 42 16" fill="none" className="stroke-sand" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+  }
+};
+
 export const RecallifyArtifact: React.FC<{
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }> = ({ mouseX, mouseY }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const leaveTimerRef = useRef<number | null>(null);
+  const reduced = Boolean(useReducedMotion());
+
+  const cycleNext = useCallback(() => {
+    setActiveIdx((current) => {
+      const next = (current + 1) % FLOPPY_DISKS.length;
+      setLeavingIdx(current);
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = window.setTimeout(() => {
+        setLeavingIdx(null);
+      }, 740);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (reduced || isPaused) return;
+    const timer = window.setInterval(cycleNext, 2200);
+    return () => window.clearInterval(timer);
+  }, [cycleNext, isPaused, reduced]);
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
+
   return (
     <ArtifactShell
       label="Recallify"
@@ -215,105 +384,153 @@ export const RecallifyArtifact: React.FC<{
       mouseY={mouseY}
       depth={20}
     >
-      {(hovered, reduced) => (
+      {(hovered, isReduced) => (
         <motion.div
-          animate={reduced ? undefined : { y: [0, -7, 0] }}
-          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+          onClick={cycleNext}
+          onPointerEnter={() => setIsPaused(true)}
+          onPointerLeave={() => setIsPaused(false)}
+          animate={isReduced ? undefined : { y: [0, -5, 0] }}
+          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
           className="relative w-full aspect-square flex items-center justify-center"
-          style={{ perspective: 720 }}
+          style={{ perspective: 780 }}
+          title="Click to cycle memory cartridges"
         >
-          {/* Pedestal Rings */}
-          <svg
-            viewBox="0 0 200 200"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            aria-hidden="true"
-          >
-            <ellipse
-              cx="100"
-              cy="158"
-              rx="64"
-              ry="16"
-              className="fill-night stroke-fg-3"
-              strokeWidth="1.4"
-            />
-            <ellipse
-              cx="100"
-              cy="158"
-              rx="42"
-              ry="9"
-              fill="none"
-              className="stroke-fg-3"
-              strokeWidth="1"
-            />
-          </svg>
+          {FLOPPY_DISKS.map((disk, idx) => {
+            const total = FLOPPY_DISKS.length;
+            const slot = (idx - activeIdx + total) % total;
+            const justSentToBack = !isReduced && idx === leavingIdx;
 
-          {/* Back Card in Vermilion */}
-          <motion.div
-            animate={
-              reduced
-                ? { rotateX: 16, rotateY: -22, rotateZ: -6 }
-                : {
-                    rotateX: [16, 20, 16],
-                    rotateY: hovered ? [-30, -14, -30] : [-24, -10, -24],
-                    rotateZ: [-8, -5, -8],
-                    y: hovered ? [-10, -15, -10] : [-4, -8, -4],
-                  }
-            }
-            transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute w-[56%] h-[62%] rounded-xl border border-night bg-vermilion"
-            style={{ transformOrigin: 'center center' }}
-          />
+            const restY = 14 - slot * 8.5;
+            const restX = -slot * 3;
+            const restRotate = 6 - slot * 3.6;
+            const restScale = 1 - slot * 0.042;
+            const restZ = 50 - slot * 10;
 
-          {/* Middle Card in Steel */}
-          <motion.div
-            animate={
-              reduced
-                ? { rotateX: 14, rotateY: -16 }
-                : {
-                    rotateX: [14, 10, 14],
-                    rotateY: hovered ? [-12, 16, -12] : [-16, 4, -16],
-                    y: hovered ? [0, -4, 0] : [2, -2, 2],
-                  }
-            }
-            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-            className="absolute w-[56%] h-[62%] rounded-xl border border-ink bg-steel-card p-2.5 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-2 w-2 rounded-full bg-vermilion" />
-              <span className="h-1.5 w-8 rounded-sm bg-ink" />
-            </div>
-            <div className="space-y-1.5">
-              <div className="h-1.5 w-4/5 rounded-sm bg-ink" />
-              <div className="h-1.5 w-3/5 rounded-sm bg-ink" />
-            </div>
-          </motion.div>
+            return (
+              <motion.div
+                key={disk.id}
+                initial={false}
+                animate={
+                  justSentToBack
+                    ? {
+                        y: [14, 58, restY],
+                        x: [0, 10, restX],
+                        rotateZ: [6, 12, restRotate],
+                        scale: [1, 1.04, restScale],
+                        opacity: [1, 0.92, 1],
+                        zIndex: [50, 55, restZ],
+                      }
+                    : {
+                        y: restY,
+                        x: hovered && slot === 0 ? 3 : restX,
+                        rotateZ: hovered && slot === 0 ? 3 : restRotate,
+                        scale: hovered && slot === 0 ? 1.04 : restScale,
+                        opacity: 1,
+                        zIndex: restZ,
+                      }
+                }
+                transition={
+                  justSentToBack
+                    ? {
+                        duration: 0.72,
+                        times: [0, 0.42, 1],
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                    : {
+                        duration: 0.52,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                }
+                className={`absolute w-[66%] h-[71%] rounded-md border shadow-[0_14px_26px_rgb(var(--rgb-night)/0.45)] overflow-hidden flex flex-col justify-between p-1.5 ${disk.shellClass}`}
+                style={{
+                  clipPath: 'polygon(0 0, 88% 0, 100% 11%, 100% 100%, 0 100%)',
+                }}
+              >
+                {/* Top Zone: Shutter + Grip ridges + HD stamp & LED indicator */}
+                <div className="relative flex items-start justify-between h-[37%] px-0.5 pt-0.5">
+                  {/* Left lock notch + ridges */}
+                  <div className="flex flex-col items-start gap-1">
+                    <span className={`block h-1.5 w-1.5 rounded-[1px] border ${disk.edgeClass} opacity-75`} />
+                    <div className="flex gap-[1.5px] opacity-40">
+                      <span className="h-2 w-[1px] bg-current" />
+                      <span className="h-2 w-[1px] bg-current" />
+                      <span className="h-2 w-[1px] bg-current" />
+                    </div>
+                  </div>
 
-          {/* Front Highlight Card in Sand */}
-          <motion.div
-            animate={
-              reduced
-                ? { rotateX: 10, rotateY: -8 }
-                : {
-                    rotateX: [10, 4, 10],
-                    rotateY: hovered ? [8, 28, 8] : [-6, 18, -6],
-                    y: hovered ? [8, 3, 8] : [7, 2, 7],
-                    x: hovered ? [10, 14, 10] : [6, 9, 6],
-                  }
-            }
-            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="relative w-[56%] h-[62%] rounded-xl border border-ink bg-sand p-3 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-2.5 w-2.5 rounded-full bg-vermilion" />
-              <span className="h-1.5 w-7 rounded-sm bg-ink" />
-            </div>
+                  {/* Brushed Metal Sliding Shutter (glides laterally on hero hold) */}
+                  <motion.div
+                    animate={
+                      slot === 0 && !isReduced
+                        ? { x: [0, 5, 0] }
+                        : { x: 0 }
+                    }
+                    transition={
+                      slot === 0 && !isReduced
+                        ? { duration: 1.5, ease: 'easeInOut' }
+                        : { duration: 0.25 }
+                    }
+                    className={`relative w-[56%] h-full rounded-b-[3px] border px-1.5 py-1 flex items-center justify-between shadow-inner ${disk.shutterBgClass} ${disk.shutterInkClass}`}
+                  >
+                    <div className="flex flex-col justify-between h-full">
+                      <span className="text-[6px] font-mono font-bold tracking-tight opacity-75 leading-none">
+                        3.5&quot; 2HD
+                      </span>
+                      <span className="text-[5.5px] font-mono opacity-65 leading-none">
+                        MEM/VAULT
+                      </span>
+                    </div>
+                    {/* Rectangular shutter magnetic aperture slot */}
+                    <span className="w-[24%] h-[82%] rounded-[1.5px] bg-night/85 border border-fg/10" />
+                  </motion.div>
 
-            <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-sm bg-ink" />
-              <div className="h-1.5 w-4/5 rounded-sm bg-ink" />
-              <div className="h-1.5 w-2/3 rounded-sm bg-vermilion" />
-            </div>
-          </motion.div>
+                  {/* Embossed HD Stamp + Status LED Slit */}
+                  <div className="flex flex-col items-end gap-1.5 pr-1 pt-0.5">
+                    <span className="text-[8px] font-black tracking-tighter opacity-65 leading-none">
+                      HD
+                    </span>
+                    <span
+                      className={`h-[2.5px] w-2.5 rounded-full transition-opacity duration-200 ${disk.accentClass} ${
+                        slot === 0 ? 'opacity-100' : 'opacity-30'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                {/* Bottom Recessed Glossy Label Decal */}
+                <div
+                  className={`relative h-[58%] rounded-[4px] border px-2 py-1.5 flex flex-col justify-between ${disk.decalBgClass} ${disk.decalInkClass}`}
+                >
+                  <div className="flex items-center justify-between opacity-50 text-[5px] font-mono">
+                    <span>+</span>
+                    <span className={`h-1 w-3 rounded-full ${disk.accentClass}`} />
+                    <span>+</span>
+                  </div>
+
+                  <div className="flex items-center justify-center my-auto">
+                    <FloppyGlyph kind={disk.glyph} />
+                  </div>
+
+                  <div className="flex items-end justify-between gap-1">
+                    <span className="text-[8.5px] font-semibold tracking-tight leading-none truncate">
+                      {disk.label}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="flex gap-[1px] items-end opacity-65">
+                        <span className="w-[1px] h-1.5 bg-current" />
+                        <span className="w-[1.5px] h-1.5 bg-current" />
+                        <span className="w-[1px] h-1.5 bg-current" />
+                        <span className="w-[1.5px] h-1.5 bg-current" />
+                      </span>
+                      <span className="text-[5px] font-mono opacity-65 leading-none">
+                        {disk.code}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </motion.div>
       )}
     </ArtifactShell>

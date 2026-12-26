@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FadeIn } from './FadeIn';
+import { SectionBackdrop } from './SectionBackdrop';
 
 const PROCESS_STEPS = [
   {
@@ -50,9 +51,10 @@ export const ProcessSection: React.FC = () => {
   return (
     <section
       id="process"
-      className="bg-surface border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
+      className="relative bg-surface border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
-      <div className="max-w-page mx-auto">
+      <SectionBackdrop variant="process" />
+      <div className="relative z-10 max-w-page mx-auto">
         <FadeIn delay={0} y={12}>
           <h2 className="mb-10 sm:mb-14">How I work</h2>
         </FadeIn>

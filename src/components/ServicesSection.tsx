@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { RotateCcw, ArrowUpRight } from 'lucide-react';
 import { FadeIn } from './FadeIn';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface SkillCategory {
   number: string;
@@ -589,9 +590,10 @@ export const ServicesSection: React.FC = () => {
   return (
     <section
       id="services"
-      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
+      className="relative bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
-      <div className="max-w-page mx-auto">
+      <SectionBackdrop variant="skills" />
+      <div className="relative z-10 max-w-page mx-auto">
         <FadeIn delay={0} y={12} className="mb-10 sm:mb-12">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2>Technical Skills</h2>

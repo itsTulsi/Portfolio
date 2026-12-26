@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { SectionBackdrop } from './SectionBackdrop';
 import srmAskImg from '../assets/marquee/01-srm-ask-mascot-chat.png';
 import srmHuntImg from '../assets/marquee/02-srm-daily-campus-hunt-modal.png';
 import srmPaletteImg from '../assets/marquee/03-srm-ctrl-k-command-palette.png';
@@ -101,9 +102,10 @@ export const MarqueeSection: React.FC = () => {
       ref={sectionRef}
       id="highlights"
       aria-label="Project highlights"
-      className="bg-surface border-b border-line pt-8 sm:pt-12 pb-12 sm:pb-16 overflow-hidden"
+      className="relative bg-surface border-b border-line pt-8 sm:pt-12 pb-12 sm:pb-16 overflow-hidden"
     >
-      <div className="flex flex-col gap-6">
+      <SectionBackdrop variant="marquee" />
+      <div className="relative z-10 flex flex-col gap-6">
         <div className="flex justify-center overflow-hidden">
           <div ref={row1Ref} className="flex gap-4 shrink-0 will-change-transform">
             {ROW_1_ITEMS.map((tile, i) => (

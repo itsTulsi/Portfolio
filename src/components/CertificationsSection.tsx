@@ -1,8 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Trophy, Award, Code2, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  MotionValue,
+} from 'framer-motion';
+import { ChevronLeft, ChevronRight, Trophy, Award, Code2, X, RotateCcw } from 'lucide-react';
 import { FadeIn } from './FadeIn';
 import { useDialogA11y } from '../lib/useDialogA11y';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface WinItem {
   number: string;
@@ -547,30 +557,71 @@ const WinTrophy3DCanvas: React.FC<{ activeIndex: number; reduced: boolean }> = (
   );
 };
 
+/** Displays 05 on the left wing and 01 centered on entry while allowing horizontal scroll through 05 -> 01 -> 02 -> 03 -> 04. */
+const TRACK_WIN_INDICES = [4, 0, 1, 2, 3] as const;
+
 interface WinCard3DProps {
   item: WinItem;
-  index: number;
-  position: 'left' | 'center' | 'right';
+  winIndex: number;
+  slotPos: number;
+  activeSlotPos: number;
+  cdProgress: MotionValue<number>;
   reduced: boolean;
   onSelectCenter: (item: WinItem) => void;
-  onPromoteSide: (index: number) => void;
+  onPromoteSide: (winIndex: number) => void;
 }
 
 const WinCard3D: React.FC<WinCard3DProps> = ({
   item,
-  index,
-  position,
+  winIndex,
+  slotPos,
+  activeSlotPos,
+  cdProgress,
   reduced,
   onSelectCenter,
   onPromoteSide,
 }) => {
-  const isCenter = position === 'center';
+  const slotDelta = slotPos - activeSlotPos;
+  const isCenter = slotDelta === 0;
+  const sideDir = slotDelta < 0 ? 'left' : slotDelta > 0 ? 'right' : 'center';
+
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const smoothTiltX = useSpring(tiltX, { stiffness: 220, damping: 24 });
   const smoothTiltY = useSpring(tiltY, { stiffness: 220, damping: 24 });
 
-  const stageRotateY = reduced ? 0 : position === 'left' ? 11 : position === 'right' ? -11 : 0;
+  // Settled 3D deck pose (exact match to prior arrangement)
+  const settledRotateY = reduced ? 0 : sideDir === 'left' ? 11 : sideDir === 'right' ? -11 : 0;
+  const settledY = isCenter ? 0 : 8;
+  const settledScale = isCenter ? 1.02 : 0.94;
+  const settledOpacity = isCenter ? 1 : 0.88;
+
+  // CD Collection scroll-entrance keyframes (0: stacked/fanned pile -> 0.48: diagonal wave -> 1: settled wins deck)
+  const clampDelta = Math.max(-2, Math.min(2, slotDelta));
+  const cdX = useTransform(cdProgress, [0, 0.48, 1], [-clampDelta * 185, -clampDelta * 58, 0]);
+  const cdY = useTransform(
+    cdProgress,
+    [0, 0.48, 1],
+    [68 + Math.abs(clampDelta) * 14, -18 + clampDelta * 22, settledY],
+  );
+  const cdRotateZ = useTransform(cdProgress, [0, 0.48, 1], [clampDelta * 7, clampDelta * -3, 0]);
+  const cdRotateY = useTransform(
+    cdProgress,
+    [0, 0.48, 1],
+    [
+      clampDelta === 0 ? -24 : clampDelta * -36,
+      clampDelta === 0 ? 18 : clampDelta * 34,
+      settledRotateY,
+    ],
+  );
+  const cdRotateX = useTransform(cdProgress, [0, 0.48, 1], [18, 9, 0]);
+  const cdScale = useTransform(cdProgress, [0, 0.48, 1], [0.78, 0.9, settledScale]);
+  const cdOpacity = useTransform(
+    cdProgress,
+    [0, 0.48, 1],
+    [clampDelta === 0 ? 0.92 : 0.62, 0.94, settledOpacity],
+  );
+  const spineSheenOpacity = useTransform(cdProgress, [0, 0.55, 1], [0.95, 0.65, 0.18]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reduced) return;
@@ -588,18 +639,23 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
 
   return (
     <motion.div
-      layout={!reduced}
-      initial={reduced ? false : { opacity: 0, y: 14, scale: 0.94, rotateY: stageRotateY }}
-      animate={{
-        opacity: isCenter ? 1 : 0.88,
-        y: isCenter ? 0 : 8,
-        scale: isCenter ? 1.02 : 0.94,
-        rotateY: stageRotateY,
-      }}
-      whileHover={reduced ? undefined : { y: isCenter ? -6 : 0, opacity: 1 }}
+      style={
+        reduced
+          ? undefined
+          : {
+              transformPerspective: 1200,
+              x: cdX,
+              y: cdY,
+              rotateZ: cdRotateZ,
+              rotateY: cdRotateY,
+              rotateX: cdRotateX,
+              scale: cdScale,
+              opacity: cdOpacity,
+            }
+      }
+      whileHover={reduced ? undefined : { y: isCenter ? -6 : 0 }}
       transition={{ type: 'spring', stiffness: 240, damping: 26 }}
-      style={{ transformPerspective: 1200 }}
-      className={isCenter ? 'z-10' : 'z-0'}
+      className={`${isCenter ? 'z-20' : Math.abs(slotDelta) === 1 ? 'z-10' : 'z-0'} h-full`}
     >
       <motion.article
         onPointerMove={handlePointerMove}
@@ -613,14 +669,30 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
                 rotateY: smoothTiltY,
               }
         }
-        className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] h-full transition-colors duration-150 ${
+        className={`relative overflow-hidden flex flex-col justify-between rounded-xl border p-6 sm:p-7 min-h-[350px] h-full transition-colors duration-200 ${
           isCenter
-            ? 'bg-sand text-ink border-sand'
+            ? 'bg-sand text-ink border-sand shadow-[0_24px_48px_rgb(var(--rgb-night)/0.48)]'
             : 'bg-raised text-fg border-line hover:border-edge'
         }`}
       >
+        {/* Translucent CD Jewel-Case Spine Strip & Iridescent Rim */}
+        <motion.div
+          aria-hidden="true"
+          style={reduced ? { opacity: 0.16 } : { opacity: spineSheenOpacity }}
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-3 border-r border-edge/40 flex flex-col items-center justify-between py-4"
+        >
+          <span
+            className="w-[2px] flex-1 rounded-full"
+            style={{
+              background: isCenter
+                ? 'linear-gradient(180deg, rgb(var(--rgb-vermilion) / 0.55), rgb(var(--rgb-ink) / 0.2), rgb(var(--rgb-steel) / 0.5))'
+                : 'linear-gradient(180deg, rgb(var(--rgb-steel) / 0.6), rgb(var(--rgb-vermilion) / 0.5), rgb(var(--rgb-sand) / 0.55))',
+            }}
+          />
+        </motion.div>
+
         <div>
-          <div className="flex items-start justify-between gap-3 mb-5">
+          <div className="flex items-start justify-between gap-3 mb-5 pl-1.5">
             <div>
               <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
                 {item.number} · {item.issuer}
@@ -637,27 +709,29 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
+            className={`pl-1.5 text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-none mb-2 ${
               isCenter ? 'text-ink' : 'text-sand-fg'
             }`}
           >
             {item.result}
           </motion.p>
 
-          <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-ink' : 'text-fg'}`}>
+          <h3 className={`pl-1.5 text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-ink' : 'text-fg'}`}>
             {item.event}
           </h3>
 
-          {isCenter && item.number === '01' ? (
-            <Dots806Canvas reduced={reduced} />
-          ) : (
-            <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
-              {item.description}
-            </p>
-          )}
+          <div className="pl-1.5">
+            {isCenter && item.number === '01' ? (
+              <Dots806Canvas reduced={reduced} />
+            ) : (
+              <p className={`text-[1.0625rem] leading-[1.6] max-w-[65ch] ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
+                {item.description}
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="pt-5 flex flex-col gap-4">
+        <div className="pt-5 pl-1.5 flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">
             {item.tags.map((tag) => (
               <span
@@ -683,7 +757,7 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => onPromoteSide(index)}
+                onClick={() => onPromoteSide(winIndex)}
                 className="btn btn-line text-[0.9375rem] cursor-pointer"
               >
                 Show
@@ -699,36 +773,181 @@ const WinCard3D: React.FC<WinCard3DProps> = ({
 export const CertificationsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedWin, setSelectedWin] = useState<WinItem | null>(null);
+  const [scrollFraction, setScrollFraction] = useState<number>(0.25);
+  const [isDraggingTrack, setIsDraggingTrack] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const cardSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const programmaticScrollUntilRef = useRef<number>(0);
+  const dragStateRef = useRef<{ active: boolean; startX: number; startScrollLeft: number; moved: boolean }>({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
+
   const prefersReducedMotion = Boolean(useReducedMotion());
   useDialogA11y(Boolean(selectedWin), () => setSelectedWin(null), dialogRef);
+
+  // Scroll-driven CD Collection unfurl transition: visibly rises from fanned pile -> diagonal wave as cards enter viewport, then settles at reading focus
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 0.84', 'center 0.56'],
+  });
+  const springCdProgress = useSpring(scrollYProgress, {
+    stiffness: 135,
+    damping: 22,
+    mass: 0.45,
+  });
+  const manualReplay = useMotionValue(0);
+  const [replayingCd, setReplayingCd] = useState(false);
+  const cdProgress = replayingCd ? manualReplay : springCdProgress;
+
+  const triggerCdReplay = () => {
+    if (prefersReducedMotion) return;
+    setReplayingCd(true);
+    manualReplay.set(0);
+    const start = performance.now();
+    const duration = 1250;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Smooth cubic-out curve through stack -> wave -> settled
+      const eased = 1 - Math.pow(1 - t, 3);
+      manualReplay.set(eased);
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        setReplayingCd(false);
+      }
+    };
+    requestAnimationFrame(tick);
+  };
 
   const total = WINS.length;
   const prevIndex = (activeIndex - 1 + total) % total;
   const nextIndex = (activeIndex + 1) % total;
+  const activeSlotPos = TRACK_WIN_INDICES.indexOf(activeIndex as (typeof TRACK_WIN_INDICES)[number]);
 
-  const visibleSlots = [
-    { item: WINS[prevIndex], index: prevIndex, position: 'left' as const },
-    { item: WINS[activeIndex], index: activeIndex, position: 'center' as const },
-    { item: WINS[nextIndex], index: nextIndex, position: 'right' as const },
-  ];
+  const scrollToWin = useCallback(
+    (winIdx: number, behavior: ScrollBehavior = 'smooth') => {
+      setActiveIndex(winIdx);
+      const slot = TRACK_WIN_INDICES.indexOf(winIdx as (typeof TRACK_WIN_INDICES)[number]);
+      const scroller = scrollerRef.current;
+      const cardEl = cardSlotRefs.current[slot];
+      if (!scroller || !cardEl) return;
+      const targetLeft = cardEl.offsetLeft - (scroller.clientWidth - cardEl.clientWidth) / 2;
+      programmaticScrollUntilRef.current = performance.now() + (behavior === 'instant' ? 80 : 480);
+      scroller.scrollTo({ left: Math.max(0, targetLeft), behavior });
+    },
+    [],
+  );
+
+  // Center initial win (01 · NitroStack at slot 1) on mount & keep centered on viewport resize
+  useEffect(() => {
+    const alignInitial = () => {
+      scrollToWin(0, 'instant');
+    };
+    const raf = requestAnimationFrame(alignInitial);
+    const scroller = scrollerRef.current;
+    if (!scroller || typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(raf);
+    }
+    let lastW = scroller.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(scroller.clientWidth - lastW) > 12) {
+        lastW = scroller.clientWidth;
+        const slot = TRACK_WIN_INDICES.indexOf(activeIndex as (typeof TRACK_WIN_INDICES)[number]);
+        const el = cardSlotRefs.current[slot];
+        if (el) {
+          scroller.scrollLeft = Math.max(0, el.offsetLeft - (scroller.clientWidth - el.clientWidth) / 2);
+        }
+      }
+    });
+    ro.observe(scroller);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollToWin]);
+
+  // Keep activeIndex + scrub indicator synced when scrolling horizontally
+  const handleHorizontalScroll = () => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    if (maxScroll > 0) {
+      setScrollFraction(scroller.scrollLeft / maxScroll);
+    }
+    if (performance.now() < programmaticScrollUntilRef.current) return;
+
+    const centerX = scroller.scrollLeft + scroller.clientWidth / 2;
+    let closestSlot = 1;
+    let minDist = Infinity;
+    cardSlotRefs.current.forEach((el, slotIdx) => {
+      if (!el) return;
+      const dist = Math.abs(el.offsetLeft + el.clientWidth / 2 - centerX);
+      if (dist < minDist) {
+        minDist = dist;
+        closestSlot = slotIdx;
+      }
+    });
+    const nextWinIdx = TRACK_WIN_INDICES[closestSlot];
+    if (nextWinIdx !== undefined && nextWinIdx !== activeIndex) {
+      setActiveIndex(nextWinIdx);
+    }
+  };
+
+  // Drag-to-scroll support for desktop mouse users (does not swallow button clicks)
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: scroller.scrollLeft,
+      moved: false,
+    };
+    setIsDraggingTrack(true);
+  };
+
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    if (Math.abs(dx) > 4) dragStateRef.current.moved = true;
+    scroller.scrollLeft = dragStateRef.current.startScrollLeft - dx;
+  };
+
+  const endTrackDrag = () => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setIsDraggingTrack(false);
+  };
 
   const handleDeckKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setActiveIndex(prevIndex);
+      scrollToWin(prevIndex);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setActiveIndex(nextIndex);
+      scrollToWin(nextIndex);
     }
   };
 
   return (
     <section
+      ref={sectionRef}
       id="certifications"
-      className="bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)]"
+      className="relative bg-night border-b border-line py-[clamp(72px,9vw,128px)] px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
-      <div className="max-w-page mx-auto">
+      <SectionBackdrop variant="wins" />
+      <div className="relative z-10 max-w-page mx-auto">
         <FadeIn delay={0} y={12} className="mb-10 sm:mb-12">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div>
@@ -737,7 +956,17 @@ export const CertificationsSection: React.FC = () => {
                 Hackathons, mostly. Little sleep, good teams.
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
+              {!prefersReducedMotion && (
+                <button
+                  type="button"
+                  onClick={triggerCdReplay}
+                  className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] rounded-md border border-edge/80 bg-surface/80 px-3 text-[0.8125rem] font-medium text-fg-2 hover:text-fg hover:border-fg transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Replay spread</span>
+                </button>
+              )}
               <WinTrophy3DCanvas activeIndex={activeIndex} reduced={prefersReducedMotion} />
               <p className="text-[0.9375rem] font-medium text-fg-3">
                 {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
@@ -746,147 +975,117 @@ export const CertificationsSection: React.FC = () => {
           </div>
         </FadeIn>
 
-        {/* Desktop 3D Perspective 3-Card Deck */}
+        {/* Horizontal Scrollable 3D Perspective Stage with CD-Collection Scroll Transition */}
         <div
+          ref={scrollerRef}
           onKeyDown={handleDeckKeyDown}
-          className="hidden lg:grid lg:grid-cols-3 gap-6 items-stretch"
+          onScroll={handleHorizontalScroll}
+          onPointerDown={handleTrackPointerDown}
+          onPointerMove={handleTrackPointerMove}
+          onPointerUp={endTrackDrag}
+          onPointerCancel={endTrackDrag}
+          onPointerLeave={endTrackDrag}
+          tabIndex={0}
+          aria-label="Wins horizontal carousel — drag, swipe, or use arrow keys to browse"
+          className={`no-scrollbar overflow-x-auto snap-x snap-mandatory py-10 -my-10 focus:outline-none select-none ${
+            isDraggingTrack ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
-          {visibleSlots.map(({ item, index, position }) => (
-            <WinCard3D
-              key={item.number}
-              item={item}
-              index={index}
-              position={position}
-              reduced={prefersReducedMotion}
-              onSelectCenter={setSelectedWin}
-              onPromoteSide={setActiveIndex}
+          <div className="flex items-stretch gap-5 lg:gap-6">
+            {/* Leading spacer so Card 0 (05) can snap to horizontal center without altering 100% flex card width math */}
+            <div
+              aria-hidden="true"
+              className="shrink-0 w-[max(0px,calc((100%-80vw)/2-1.25rem))] sm:w-[max(0px,calc((100%-64vw)/2-1.25rem))] lg:w-[calc((100%-3rem)/3)]"
             />
-          ))}
-        </div>
-
-        {/* Mobile Swipeable Scroll-Snap Row */}
-        <div className="flex lg:hidden overflow-x-auto snap-x snap-mandatory gap-4 pb-4">
-          {WINS.map((item, idx) => {
-            const isCenter = idx === activeIndex;
-            return (
-              <article
-                key={item.number}
-                className={`snap-center shrink-0 w-[86vw] sm:w-[70vw] flex flex-col justify-between rounded-xl border p-6 min-h-[340px] transition-colors duration-150 ${
-                  isCenter ? 'bg-sand text-ink border-sand' : 'bg-raised text-fg border-line'
-                }`}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-5">
-                    <div>
-                      <p className={`text-[0.9375rem] font-medium ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
-                        {item.number} · {item.issuer}
-                      </p>
-                      <p className={`text-[0.9375rem] ${isCenter ? 'text-ink' : 'text-fg-3'}`}>
-                        {item.context}
-                      </p>
-                    </div>
-                    <WinIcon type={item.iconType} active={isCenter} reduced={prefersReducedMotion} />
-                  </div>
-
-                  <p className={`text-3xl font-bold leading-none mb-2 ${isCenter ? 'text-ink' : 'text-sand-fg'}`}>
-                    {item.result}
-                  </p>
-                  <h3 className={`text-xl font-semibold leading-snug mb-3 ${isCenter ? 'text-ink' : 'text-fg'}`}>
-                    {item.event}
-                  </h3>
-                  {isCenter && item.number === '01' ? (
-                    <Dots806Canvas reduced={prefersReducedMotion} />
-                  ) : (
-                    <p className={`text-[1.0625rem] leading-[1.6] ${isCenter ? 'text-ink' : 'text-fg-2'}`}>
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-5 flex flex-col gap-4">
-                  <div className="flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`rounded-md border px-2.5 py-1 text-[0.875rem] ${
-                          isCenter ? 'border-ink/30 text-ink' : 'border-line text-fg-2'
-                        }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div>
-                    {isCenter ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedWin(item)}
-                        className="btn bg-ink text-sand hover:bg-raised hover:text-fg text-[0.9375rem] cursor-pointer"
-                      >
-                        View details
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setActiveIndex(idx)}
-                        className="btn btn-line text-[0.9375rem] cursor-pointer"
-                      >
-                        Show
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Desktop Carousel Controls with Animated Active Indicator */}
-        <div className="mt-8 hidden lg:flex items-center justify-center gap-4">
-          <button
-            type="button"
-            aria-label="Previous win"
-            onClick={() => setActiveIndex(prevIndex)}
-            className="min-h-[44px] min-w-[44px] rounded-md border border-edge bg-raised hover:border-fg text-fg flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-
-          <div className="flex items-center gap-2" role="tablist" aria-label="Wins slides">
-            {WINS.map((win, idx) => {
-              const active = idx === activeIndex;
+            {TRACK_WIN_INDICES.map((winIndex, slotPos) => {
+              const item = WINS[winIndex];
               return (
-                <button
-                  key={win.number}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`Show ${win.event}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className="relative min-h-[44px] min-w-[32px] flex items-center justify-center cursor-pointer"
+                <div
+                  key={item.number}
+                  ref={(el) => {
+                    cardSlotRefs.current[slotPos] = el;
+                  }}
+                  className="snap-center shrink-0 w-[80vw] sm:w-[64vw] lg:w-[calc((100%-3rem)/3)]"
                 >
-                  {active ? (
-                    <motion.span
-                      layoutId="wins-active-pill"
-                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                      className="block h-2 w-8 rounded-full bg-vermilion"
-                    />
-                  ) : (
-                    <span className="block h-2 w-3 rounded-full bg-edge hover:bg-fg-2 transition-colors" />
-                  )}
-                </button>
+                  <WinCard3D
+                    item={item}
+                    winIndex={winIndex}
+                    slotPos={slotPos}
+                    activeSlotPos={activeSlotPos}
+                    cdProgress={cdProgress}
+                    reduced={prefersReducedMotion}
+                    onSelectCenter={setSelectedWin}
+                    onPromoteSide={(idx) => scrollToWin(idx)}
+                  />
+                </div>
               );
             })}
+            {/* Trailing spacer so Card 4 (04) can snap cleanly to horizontal center */}
+            <div
+              aria-hidden="true"
+              className="shrink-0 w-[max(0px,calc((100%-80vw)/2-1.25rem))] sm:w-[max(0px,calc((100%-64vw)/2-1.25rem))] lg:w-[calc((100%-3rem)/3)]"
+            />
+          </div>
+        </div>
+
+        {/* Horizontal Scroll Progress Rail + Carousel Controls */}
+        <div className="mt-8 flex flex-col items-center gap-4">
+          <div className="flex items-center gap-3 text-[0.8125rem] text-fg-3">
+            <span className="font-mono uppercase tracking-[0.12em]">Scroll / drag horizontally</span>
+            <div className="w-28 sm:w-40 h-1.5 rounded-full bg-raised border border-line overflow-hidden">
+              <div
+                className="h-full rounded-full bg-vermilion transition-[width] duration-150"
+                style={{ width: `${Math.max(18, Math.round(scrollFraction * 100))}%` }}
+              />
+            </div>
           </div>
 
-          <button
-            type="button"
-            aria-label="Next win"
-            onClick={() => setActiveIndex(nextIndex)}
-            className="min-h-[44px] min-w-[44px] rounded-md border border-edge bg-raised hover:border-fg text-fg flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+          <div className="flex items-center justify-center gap-4">
+            <button
+              type="button"
+              aria-label="Previous win"
+              onClick={() => scrollToWin(prevIndex)}
+              className="min-h-[44px] min-w-[44px] rounded-md border border-edge bg-raised hover:border-fg text-fg flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div className="flex items-center gap-2" role="tablist" aria-label="Wins slides">
+              {WINS.map((win, idx) => {
+                const active = idx === activeIndex;
+                return (
+                  <button
+                    key={win.number}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Show ${win.event}`}
+                    onClick={() => scrollToWin(idx)}
+                    className="relative min-h-[44px] min-w-[32px] flex items-center justify-center cursor-pointer"
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="wins-active-pill"
+                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                        className="block h-2 w-8 rounded-full bg-vermilion"
+                      />
+                    ) : (
+                      <span className="block h-2 w-3 rounded-full bg-edge hover:bg-fg-2 transition-colors" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next win"
+              onClick={() => scrollToWin(nextIndex)}
+              className="min-h-[44px] min-w-[44px] rounded-md border border-edge bg-raised hover:border-fg text-fg flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
 

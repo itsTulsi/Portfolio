@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ArrowDown, Copy, Check } from 'lucide-react';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface SayHelloSectionProps {
   onContactClick: () => void;
@@ -46,9 +47,10 @@ export const SayHelloSection: React.FC<SayHelloSectionProps> = ({ onContactClick
       {/* Say hello CTA block */}
       <section
         aria-labelledby="say-hello-heading"
-        className="px-[clamp(20px,5vw,64px)] py-[clamp(72px,9vw,128px)]"
+        className="relative px-[clamp(20px,5vw,64px)] py-[clamp(72px,9vw,128px)] overflow-hidden"
       >
-        <div className="max-w-page mx-auto flex flex-col items-start gap-6 sm:gap-8">
+        <SectionBackdrop variant="contact" />
+        <div className="relative z-10 max-w-page mx-auto flex flex-col items-start gap-6 sm:gap-8">
         <p className="text-[0.9375rem] font-medium text-fg-2">
           Say hello
         </p>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HeroSection } from './components/HeroSection';
 import { MarqueeSection } from './components/MarqueeSection';
 import { AboutSection } from './components/AboutSection';
+import { FocusTracksSection } from './components/FocusTracksSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -70,6 +71,7 @@ export function App() {
       />
       <MarqueeSection />
       <AboutSection />
+      <FocusTracksSection />
       <ProjectsSection />
       <ServicesSection />
       <ExperienceSection />

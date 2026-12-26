@@ -4,6 +4,7 @@ import { FadeIn } from './FadeIn';
 import { Magnet } from './Magnet';
 import { mountLivingPortrait } from '../lib/livingPortrait';
 import { ThemeMode } from './CommandPalette';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface HeroSectionProps {
   onContactClick: () => void;
@@ -92,8 +93,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
-      className="bg-night border-b border-line min-h-[100svh] flex flex-col justify-between relative overflow-x-clip"
+      className="bg-night border-b border-line min-h-[100svh] flex flex-col justify-between relative overflow-hidden"
     >
+      <SectionBackdrop variant="hero" />
       {/* Top Navbar */}
       <FadeIn
         delay={0}
