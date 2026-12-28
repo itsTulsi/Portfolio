@@ -12,7 +12,6 @@ An interactive developer showcase where every section operates as a custom kinet
 
 - [Design Thesis](#design-thesis)
 - [Interactive Subsystems](#interactive-subsystems)
-- [Selected Builds](#selected-builds)
 - [Runtime Architecture & File Map](#runtime-architecture--file-map)
 - [Engineering Guardrails](#engineering-guardrails)
 - [Setup & Deployment](#setup--deployment)
@@ -41,8 +40,8 @@ Most developer portfolios separate *visual showcase* from *engineering credibili
 - **Constellation Field & Corner Sculptures:** A cursor-parallax dot matrix (`AboutBackground.tsx`) links four interactive project artifacts: Aegis's sequential node lattice, Recallify's fanned 5-disk `3.5"` HD floppy cartridge deck, EcoScan's route-animated globe, and QBitX's orbital phase rings.
 
 ### 3. Depth-Warped Showcase Deck & Skill Dependency Mesh (`ProjectsSection` · `ProjectPoster` · `ServicesSection`)
-- **Three-Zone Project Stage:** Supports vertical drag gestures, wheel-pill scrubbing, keyboard arrow traversal, and a slide-over `Index` drawer across 6 full-stack and AI systems builds.
-- **Live Embedded Controls:** Frame 1 renders live interactive posters—including Aegis's capability-cut policy toggle and QBitX's signal noise slider—alongside multi-frame screenshot galleries and full case-study modals.
+- **Three-Zone Project Stage:** Supports vertical drag gestures, wheel-pill scrubbing, keyboard arrow traversal, and a slide-over `Index` drawer—browse every project and case study directly on the [live showcase](https://tulsi-portfolio-three.vercel.app/#projects) or in [src/components/ProjectsSection.tsx](src/components/ProjectsSection.tsx).
+- **Live Embedded Controls:** Frame 1 renders live interactive posters—including capability-cut toggles and signal noise sliders—alongside multi-frame screenshot galleries and full case-study modals.
 - **Queryable 28-Node Skill Topology (`TRACE`):** Selecting any technical skill illuminates its upstream and downstream connections inside an interactive SVG graph while cross-linking directly to the repositories where it shipped.
 
 ### 4. Scroll-Coupled CD-Unfurl Wins & Spotlight Experience (`CertificationsSection` · `ExperienceSection`)
@@ -52,19 +51,6 @@ Most developer portfolios separate *visual showcase* from *engineering credibili
 ### 5. Companion Cursor & Gated Ambient Backdrops (`MascotCursor` · `SectionBackdrop`)
 - **Expressive Pointer & Touch Companion:** Desktop runs a zero-re-render `requestAnimationFrame` follower paired with velocity tilt, `360°` spin flips (double-click / 4-click combo), idle curious peeks, click ripple bursts, live-typed speech bubbles across 12 cooldown-gated page zones, and direct reactions to `portrait-interact` events; narrow/touch viewports adapt into a scroll-aware bottom-right companion bar.
 - **Section-Specific Motion Layers:** Nine custom ambient layers (`SectionBackdrop.tsx`)—orbital reticles, filmstrip sweeps, sonar rings, blueprint grids, constellation paths, vertical telemetry conduits, starburst arrays, workflow wave tracks, and contact signal beacons—automatically pause via `IntersectionObserver` when scrolled off-screen.
-
----
-
-## Selected Builds
-
-| # | Project | Domain & Implementation Focus | Core Stack | Links |
-| :-: | :--- | :--- | :--- | :--- |
-| `01` | **Aegis** | MCP server & capability-graph security auditor identifying toxic multi-tool permission chains | Python · MCP · NetworkX · Graph Policy | [Source](https://github.com/itsTulsi/aegis-mcp) |
-| `02` | **Recallify** | Offline-first AI visual workspace for indexing code tracebacks, math formulas & diagrams by meaning | Next.js · Chrome MV3 · Electron · IndexedDB | [Source](https://github.com/itsTulsi/Recallify) · [Live](https://recallify-virid.vercel.app) |
-| `03` | **SRM Redesign** | Campus onboarding path builder paired with a third-person playable 3D campus explorer & minimap | TypeScript · React · 3D Campus · Quests | [Source](https://github.com/itsTulsi/SRM-Redesign) · [Live](https://srm-redesign-one.vercel.app/) |
-| `04` | **Setl-it** | Shared expense splitter supporting exact/percentage splits, settlement fairness simulator & real-time SSE updates | React 18 · TanStack Query · Java 21 · Spring Boot · PostgreSQL 17 | [Source](https://github.com/itsTulsi/Setl-it) · [Live](https://setl-it.vercel.app) |
-| `05` | **EcoScan** | Civic waste mapping platform combining vision classification, OCR checks & geospatial hotspot tracking | FastAPI · OpenCV · PaddleOCR · Next.js | [Source](https://github.com/itsTulsi/EcoScan) · [Live](https://eco-scan-eight.vercel.app/) |
-| `06` | **QBitX** | Interactive quantum decoherence visualizer benchmarking physical RLC circuits against neural/LSTM models | PyTorch · FastAPI · Signal Sim · ESP32 HIL | [Source](https://github.com/itsTulsi/QNoise_QBitX) · [Live](https://q-noise-q-bit-x.vercel.app) |
 
 ---
 
