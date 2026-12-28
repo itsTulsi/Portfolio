@@ -1,6 +1,6 @@
 # Tulsi — Portfolio
 
-Personal portfolio website built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, WebGL, and Canvas 2D.
+Interactive developer portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, WebGL, and Canvas 2D — featuring a real-time soft-mesh 3D living portrait, an expressive mascot cursor/companion, a voice-AI scroll synthesis About experience, a 3D stacked project showcase, a live technical skill graph, and a scroll-triggered 3D CD-unfurl wins stage.
 
 **Live:** [tulsi-portfolio-three.vercel.app](https://tulsi-portfolio-three.vercel.app/)
 
@@ -8,28 +8,34 @@ Personal portfolio website built with React, TypeScript, Vite, Tailwind CSS, Fra
 
 ## Features
 
-- **Interactive 3D Living Portrait (`HeroSection` & `src/lib/livingPortrait.ts`):** Custom WebGL soft-mesh shader with damped wave physics, 16-direction cursor gaze tracking, hover/tap/pull reactions, idle animations, progressive hint prompts, and keyboard trigger support (`Make the portrait react`).
-- **Mascot Cursor (`MascotCursor.tsx`):** Theme-matched circle pointer paired with a floating character sprite (`idle`, `hover`, `click`), pointer-velocity lean, contextual one-time speech bubbles, and a persistent **Hide mascot / Show mascot** toggle (`localStorage`).
-- **Command Palette (`Ctrl+K` / `⌘K`):** Keyboard-accessible quick launcher (`CommandPalette.tsx`) to jump across sections and projects, open live demos, switch themes, copy email, trigger portrait reactions, or open the resume PDF.
-- **Light & Dark Theme (`src/index.css` & `tailwind.config.js`):** CSS custom-property design tokens switching seamlessly between Dark mode and warm Light mode with `localStorage` persistence.
-- **About & Interactive Artifacts (`AboutSection.tsx` & `AboutProjectArtifacts.tsx`):** Scroll-revealed narrative surrounded by parallax-reactive artwork cards for Aegis, Recallify, EcoScan, and QBitX.
-- **Projects Showcase (`ProjectsSection.tsx` & `ProjectPoster.tsx`):** Scroll-driven horizontal sticky cards featuring interactive Frame 1 posters (Aegis policy cut toggle, QBitX noise-level slider, plus custom SVG posters), live screenshots, stack cards, case-study modals, and direct GitHub / Live Demo links:
+- **Interactive 3D Living Portrait (`HeroSection.tsx` & `src/lib/livingPortrait.ts`):** Custom WebGL soft-mesh shader with damped wave physics, 16-direction cursor gaze tracking, hover/tap/pull reactions, idle expressions, progressive hint prompts, and keyboard trigger support (`Make the portrait react`).
+- **Interactive Mascot Cursor & Mobile Companion (`MascotCursor.tsx`):** Custom circle target reticle paired with a floating character sprite (`idle`, `hover`, `click`) featuring pointer-velocity lean, excited hover bounce, 360° spin flips on double-click / click streaks, curious idle peek animations, click ripple bursts, animated typed speech bubbles with rotating section-aware quips, mobile scroll/tap companion mode, and a persistent **Hide mascot / Show mascot** toggle (`localStorage`).
+- **Voice-AI & Constellation About Section (`AboutSection.tsx`, `AboutBackground.tsx`, `AboutVoiceTransition.tsx`, `AboutProjectArtifacts.tsx`):**
+  - Cursor-parallax orbital constellation backdrop connecting four interactive corner project artifacts, including a fanned cycling 5-disk 3.5" floppy cartridge stack for Recallify, glowing security mesh for Aegis, rotating globe telemetry for EcoScan, and pulsing orbital rings for QBitX.
+  - Scroll-triggered Voice AI synthesis card (`Dot grid` & `ASCII` waveform canvases) that builds the About narrative live on entry with manual replay and visualizer mode toggles.
+- **Teams & Ecosystem Converging Marquee (`FocusTracksSection.tsx` & `MarqueeSection.tsx`):** Dual continuous horizontal image marquee and a symmetric converging partner/stack strip anchored around a geometric center mark.
+- **3D Stacked Projects Stage (`ProjectsSection.tsx` & `ProjectPoster.tsx`):** Interactive vertical 3-zone showcase with pointer-tilted warped center preview cards, vertical drag/wheel/keyboard project switching, an expandable `Index` overview, theme-adaptive color stages, inline shot cyclers, full case-study modals, and direct GitHub / Live Demo links:
   1. **Aegis** — MCP-based AI agent security & capability-graph policy analyzer ([Code](https://github.com/itsTulsi/aegis-mcp))
   2. **Recallify** — Offline-first AI visual knowledge workspace ([Code](https://github.com/itsTulsi/Recallify) · [Live demo](https://recallify-virid.vercel.app))
   3. **SRM Redesign** — Campus onboarding path builder & 3D explorer ([Code](https://github.com/itsTulsi/SRM-Redesign) · [Live demo](https://srm-redesign-one.vercel.app/))
   4. **Setl-it** — Full-stack shared expense manager ([Code](https://github.com/itsTulsi/Setl-it) · [Live demo](https://setl-it.vercel.app))
   5. **EcoScan** — Civic waste mapping & vision verification platform ([Code](https://github.com/itsTulsi/EcoScan) · [Live demo](https://eco-scan-eight.vercel.app/))
   6. **QBitX** — Quantum signal noise simulation & LSTM vs. RLC comparison ([Code](https://github.com/itsTulsi/QNoise_QBitX) · [Live demo](https://q-noise-q-bit-x.vercel.app))
-- **Technical Skills, Experience & Wins:** Clean categorized technical skills (`ServicesSection.tsx`), expandable campus & engineering timeline (`ExperienceSection.tsx`), interactive **Wins** 3D perspective card deck with a custom 3D Canvas octahedron prism & 806-dot hackathon graphic (`CertificationsSection.tsx`), and an email-enabled contact modal (`ContactModal.tsx`).
+- **Interactive Technical Skill Architecture Graph (`ServicesSection.tsx`):** Categorized skills (`01`–`06`) paired with a live interactive SVG dependency graph linking languages, frameworks, AI/MCP tooling, and shipped projects (`TRACE`).
+- **Stacked Comparison Experience Timeline (`ExperienceSection.tsx`):** Hover-to-spotlight (`90% -> 100%`) and click-to-expand experience rows detailing work across SRMIST engineering teams and campus leadership roles, plus a direct resume CTA.
+- **CD-Unfurl & Horizontally Scrollable 3D Wins Deck (`CertificationsSection.tsx`):** Scroll-triggered 3D CD-collection stack-to-wave entrance choreography settling into a 3D perspective carousel with horizontal scroll/drag/keyboard navigation, `Replay spread` control, Canvas 2D rotating achievement prism, `806`-team dot matrix visualization, and modal certificate summaries.
+- **Section-Matched Ambient Backdrops (`SectionBackdrop.tsx` & `src/index.css`):** Custom CSS-token-driven animated backgrounds tailored per section (Hero orbital reticle, Marquee sweeps, Focus sonar pulses, Projects blueprint grid, Skills mesh, Experience telemetry conduits, Wins starburst arena, Process wave paths, and Say Hello signal beacon) with automatic off-screen `IntersectionObserver` pausing and `prefers-reduced-motion` compliance.
+- **Command Palette (`CommandPalette.tsx`) & Theme System (`Dark` / `Light`):** `Ctrl+K` / `⌘K` quick launcher for section navigation, project demos, theme switching (`localStorage`), email copy, and resume preview.
+- **Direct Contact Flow (`SayHelloSection.tsx` & `ContactModal.tsx`):** Closing CTA section with one-click email copy, resume download, social links, and Web3Forms-backed contact dialog.
 
 ---
 
 ## Tech Stack
 
 - **Framework:** React 18, TypeScript, Vite 5
-- **Styling:** Tailwind CSS 3 (`rgb(var(--rgb-*) / <alpha-value>)` theme tokens)
+- **Styling:** Tailwind CSS 3 (`rgb(var(--rgb-*) / <alpha-value>)` theme tokens for Dark & Light modes)
 - **Motion & Icons:** Framer Motion, Lucide React
-- **Graphics:** Custom WebGL mesh deformation & HTML5 Canvas 2D
+- **Graphics:** Custom WebGL mesh deformation & HTML5 Canvas 2D / SVG
 - **Contact Delivery:** Web3Forms (`POST` JSON API)
 
 ---
@@ -55,7 +61,10 @@ Personal portfolio website built with React, TypeScript, Vite, Tailwind CSS, Fra
     │   ├── HeroSection.tsx
     │   ├── MarqueeSection.tsx
     │   ├── AboutSection.tsx
+    │   ├── AboutBackground.tsx
+    │   ├── AboutVoiceTransition.tsx
     │   ├── AboutProjectArtifacts.tsx
+    │   ├── FocusTracksSection.tsx
     │   ├── ProjectsSection.tsx
     │   ├── ProjectPoster.tsx
     │   ├── ServicesSection.tsx
@@ -63,8 +72,11 @@ Personal portfolio website built with React, TypeScript, Vite, Tailwind CSS, Fra
     │   ├── CertificationsSection.tsx
     │   ├── ProcessSection.tsx
     │   ├── SayHelloSection.tsx
+    │   ├── SectionBackdrop.tsx
+    │   ├── MascotCursor.tsx
     │   ├── CommandPalette.tsx
-    │   └── ContactModal.tsx
+    │   ├── ContactModal.tsx
+    │   └── ...              # Reusable UI helpers (FadeIn, Magnet, buttons)
     └── lib/
         ├── livingPortrait.ts
         └── useDialogA11y.ts
