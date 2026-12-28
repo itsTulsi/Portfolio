@@ -1,6 +1,6 @@
-# Tulsi — Engineering Portfolio
+# Tulsi — Portfolio
 
-> **B.Tech CSE (Cloud Computing) @ SRMIST Chennai** · Agentic AI, MCP Security & Full-Stack Systems · **1st of 806** @ NitroStack × MCP Buildathon
+> Building AI agents that stay safe, full-stack products that ship fast, and web interfaces with tactile physics.
 
 **Production Site:** [tulsi-portfolio-three.vercel.app](https://tulsi-portfolio-three.vercel.app/) &nbsp;|&nbsp; **Stack:** React 18 · TypeScript 5.6 · Vite 5.4 · Tailwind CSS 3.4 · Framer Motion 12 · Custom WebGL & Canvas 2D
 
